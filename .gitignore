@@ -1,0 +1,9 @@
+/dist/
+/vendor/
+/node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.env
+wpiq-test-credentials.php
+marginly-test-credentials.php

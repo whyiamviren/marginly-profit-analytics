@@ -1,0 +1,28 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.1', '8.3', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: bcmath
+          coverage: none
+      - name: Lint
+        run: find . -name '*.php' -not -path './dev/*' -print0 | xargs -0 -n1 php -l
+      - name: Engine tests (bcmath)
+        run: php tests/run-finance-tests.php
+      - name: Engine tests (integer backend)
+        run: php tests/run-finance-tests.php --int
+      - name: Build release ZIP
+        run: bin/build-zip.sh
+      - uses: actions/upload-artifact@v4
+        if: matrix.php == '8.3'
+        with:
+          name: release-zip
+          path: dist/*.zip

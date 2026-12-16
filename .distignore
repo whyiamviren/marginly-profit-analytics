@@ -1,0 +1,12 @@
+/.git
+/.github
+/.gitignore
+/.distignore
+/bin
+/dev
+/docs
+/tests
+/dist
+AGENTS.md
+CHANGELOG.md
+README.md

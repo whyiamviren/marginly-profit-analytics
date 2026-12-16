@@ -1,0 +1,325 @@
+/* Marginly admin — one design system for every screen. Scoped to .marginly-app. */
+.marginly-app [hidden] { display: none !important; }
+.marginly-app { --radius: 10px; --field-h: 38px; --focus: 0 0 0 2px #fff, 0 0 0 4px var(--accent); }
+.marginly-app h2 { font-size: 15px; font-weight: 600; margin: 0 0 4px; color: var(--ink); }
+.marginly-page-head { margin: 18px 0 18px; }
+.marginly-page-head h1 { font-size: 26px; font-weight: 600; margin: 0; padding: 0; color: var(--ink); }
+.marginly-page-head p { margin: 6px 0 0; color: var(--muted); font-size: 14px; max-width: 70ch; }
+.marginly-app .notice { border-radius: 8px; }
+.marginly-help { color: var(--muted); max-width: 75ch; }
+
+/* Form controls */
+.marginly-app input[type="text"], .marginly-app input[type="number"], .marginly-app input[type="date"], .marginly-app input[type="search"], .marginly-app select, .marginly-app textarea {
+	min-height: var(--field-h); border: 1px solid #c9d0d8; border-radius: 8px; background-color: #fff; color: var(--ink); padding: 0 12px; font-size: 14px; box-shadow: none; max-width: 100%;
+}
+.marginly-app textarea { padding: 9px 12px; width: 100%; line-height: 1.5; }
+.marginly-app select { padding-inline-end: 32px; background-position: right 10px top 55%; }
+.marginly-app input:hover, .marginly-app select:hover, .marginly-app textarea:hover { border-color: #9aa4b1; }
+.marginly-app input:focus, .marginly-app select:focus, .marginly-app textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); outline: 0; }
+.marginly-app input::placeholder, .marginly-app textarea::placeholder { color: #9aa4b1; }
+.marginly-app .button { min-height: var(--field-h); line-height: calc(var(--field-h) - 2px); padding: 0 16px; border-radius: 8px; font-weight: 500; }
+.marginly-app .button-large { min-height: 42px; line-height: 40px; padding: 0 22px; }
+.marginly-app .button:focus-visible { box-shadow: var(--focus); outline: 0; }
+.marginly-block { width: 100%; justify-content: center; text-align: center; }
+
+.marginly-field { display: grid; gap: 6px; margin-bottom: 16px; }
+.marginly-field > input, .marginly-field > select, .marginly-field > textarea { width: 100%; }
+.marginly-field-label { font-weight: 600; color: var(--ink); font-size: 13px; }
+.marginly-optional { font-weight: 400; color: var(--muted); }
+.marginly-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.marginly-field-row .marginly-field input { width: 100%; }
+
+/* Inputs with a currency or % sign inside */
+.marginly-adorn { display: inline-flex; align-items: stretch; border: 1px solid #c9d0d8; border-radius: 8px; background: #fff; min-height: var(--field-h); overflow: hidden; width: 100%; max-width: 180px; }
+.marginly-field .marginly-adorn { max-width: none; }
+.marginly-adorn:hover { border-color: #9aa4b1; }
+.marginly-adorn:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.marginly-app .marginly-adorn input { border: 0 !important; box-shadow: none !important; min-height: calc(var(--field-h) - 2px); width: 100%; min-width: 0; text-align: end; font-variant-numeric: tabular-nums; padding: 0 10px; border-radius: 0; }
+.marginly-adorn-pre, .marginly-adorn-post { display: flex; align-items: center; padding: 0 10px; background: var(--line-2); color: var(--ink-2); font-weight: 600; font-size: 13px; }
+.marginly-adorn-sm { max-width: 140px; }
+
+/* Chips (multi-select) */
+.marginly-chips { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; }
+.marginly-chip { position: relative; }
+.marginly-chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.marginly-chip span { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1px solid #c9d0d8; border-radius: 999px; background: #fff; color: var(--ink-2); font-weight: 500; }
+.marginly-chip span::before { content: ""; width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid #9aa4b1; box-sizing: border-box; }
+.marginly-chip input:checked + span { border-color: var(--ink); background: var(--ink); color: #fff; }
+.marginly-chip input:checked + span::before { border-color: #fff; background: #fff; }
+.marginly-chip input:checked + span::after { content: ""; position: absolute; inset-inline-start: 19px; top: 50%; width: 4px; height: 8px; border: solid var(--ink); border-width: 0 2px 2px 0; transform: translateY(-60%) rotate(45deg); }
+.marginly-chip span { position: relative; }
+.marginly-chip input:focus-visible + span { box-shadow: var(--focus); }
+
+/* Choice cards (single select) */
+.marginly-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.marginly-choice { position: relative; display: block; cursor: pointer; }
+.marginly-choice input { position: absolute; opacity: 0; }
+.marginly-choice > span { display: grid; gap: 3px; height: 100%; box-sizing: border-box; padding: 12px 14px 12px 40px; border: 1px solid #c9d0d8; border-radius: var(--radius); background: #fff; position: relative; }
+.marginly-choice > span::before { content: ""; position: absolute; inset-inline-start: 14px; top: 14px; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #9aa4b1; box-sizing: border-box; background: #fff; }
+.marginly-choice strong { color: var(--ink); font-weight: 600; }
+.marginly-choice small { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.marginly-choice:hover > span { border-color: #9aa4b1; }
+.marginly-choice input:checked + span { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: #fafbfc; }
+.marginly-choice input:checked + span::before { border: 5px solid var(--ink); }
+.marginly-choice input:focus-visible + span { box-shadow: var(--focus); }
+[dir="rtl"] .marginly-choice > span { padding: 12px 40px 12px 14px; }
+
+/* Segmented control */
+.marginly-segment { display: inline-flex; padding: 3px; gap: 3px; background: var(--line-2); border-radius: 9px; width: 100%; box-sizing: border-box; }
+.marginly-segment label { flex: 1; position: relative; }
+.marginly-segment input { position: absolute; opacity: 0; }
+.marginly-segment span { display: block; text-align: center; padding: 7px 10px; border-radius: 7px; color: var(--ink-2); font-weight: 500; cursor: pointer; }
+.marginly-segment input:checked + span { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(23, 33, 47, .16); }
+.marginly-segment input:focus-visible + span { box-shadow: var(--focus); }
+
+/* Switch */
+.marginly-switch { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; cursor: pointer; position: relative; }
+.marginly-switch input { position: absolute; opacity: 0; }
+.marginly-switch-track { width: 36px; height: 20px; border-radius: 999px; background: #c9d0d8; position: relative; margin-top: 1px; transition: background .15s; }
+.marginly-switch-track::after { content: ""; position: absolute; top: 2px; inset-inline-start: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.marginly-switch input:checked + .marginly-switch-track { background: var(--out); }
+.marginly-switch input:checked + .marginly-switch-track::after { transform: translateX(16px); }
+[dir="rtl"] .marginly-switch input:checked + .marginly-switch-track::after { transform: translateX(-16px); }
+.marginly-switch input:focus-visible + .marginly-switch-track { box-shadow: var(--focus); }
+.marginly-switch strong { display: block; color: var(--ink); }
+.marginly-switch small { color: var(--muted); }
+
+/* Callout checkbox (double-count guard) */
+.marginly-callout { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin-bottom: 16px; border-radius: 8px; background: #fdf6e7; border: 1px solid #ecd59f; color: #5c4210; cursor: pointer; }
+.marginly-callout input { margin-top: 2px; }
+
+/* Settings sections */
+.marginly-form { max-width: 1100px; }
+.marginly-section { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 24px; padding: 24px 0; border-top: 1px solid var(--line); }
+.marginly-section:first-of-type { border-top: 0; padding-top: 4px; }
+.marginly-section-intro p { color: var(--muted); margin: 6px 0 0; line-height: 1.5; }
+.marginly-section-body { min-width: 0; }
+.marginly-section-body .marginly-field:last-child { margin-bottom: 0; }
+.marginly-section.is-danger .marginly-section-body { border: 1px solid var(--out-soft); background: #fffafa; border-radius: var(--radius); padding: 16px; }
+
+/* Fee & shipping rule rows */
+.marginly-rules { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; overflow: hidden; }
+.marginly-rules-head, .marginly-rule { display: grid; grid-template-columns: minmax(160px, 1.4fr) 1fr 1fr 1.2fr 1.2fr; gap: 12px; align-items: center; padding: 10px 14px; }
+.marginly-rules-ship .marginly-rules-head, .marginly-rules-ship .marginly-rule { grid-template-columns: minmax(160px, 1.4fr) 1fr 1fr; }
+.marginly-rules-head { background: #fafbfc; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 500; }
+.marginly-rule + .marginly-rule { border-top: 1px solid var(--line-2); }
+.marginly-rule select, .marginly-rule .marginly-adorn { width: 100%; max-width: none; }
+.marginly-rule-name { display: grid; gap: 2px; }
+.marginly-rule-name strong { color: var(--ink); font-weight: 500; }
+.marginly-rule-name code { justify-self: start; font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--line-2); color: var(--muted); }
+.marginly-rule.is-set .marginly-rule-name strong::after { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--in); margin-inline-start: 8px; vertical-align: middle; }
+
+/* Sticky save bar */
+.marginly-savebar { position: sticky; bottom: 0; z-index: 10; display: flex; justify-content: flex-end; align-items: center; gap: 16px; margin-top: 16px; padding: 12px 16px; background: rgba(255, 255, 255, .96); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 -8px 24px -16px rgba(23, 33, 47, .4); }
+.marginly-savebar > span { color: var(--muted); margin-inline-end: auto; }
+.marginly-savebar-count.has-changes { color: var(--accent); font-weight: 600; }
+
+/* Cards, layout */
+.marginly-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; min-width: 0; }
+.marginly-card-flush { padding: 0; overflow: hidden; }
+.marginly-card-flush > .marginly-toolbar, .marginly-card-flush > .marginly-toolbar-note { margin-inline: 16px; }
+.marginly-card-foot { padding: 12px 16px; border-top: 1px solid var(--line-2); display: flex; justify-content: flex-end; }
+.marginly-split { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 16px; align-items: start; }
+.marginly-expense-form { position: sticky; top: 46px; }
+.marginly-expense-form h2 { margin-bottom: 14px; }
+.marginly-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin: 16px 0; }
+.marginly-card-wide { grid-column: span 2; }
+
+/* Toolbar (filters) */
+.marginly-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; margin: 0 0 6px; padding: 14px 0 0; }
+.marginly-tool { display: grid; gap: 4px; }
+.marginly-tool > span { font-size: 12px; color: var(--muted); }
+.marginly-tool-check { display: inline-flex; align-items: center; gap: 6px; min-height: var(--field-h); color: var(--ink-2); }
+.marginly-custom { display: inline-flex; gap: 10px; }
+.marginly-toolbar-note { color: var(--muted); font-size: 12px; margin: 4px 0 12px; }
+.marginly-toolbar input[type="search"] { min-width: 220px; }
+
+/* Tables */
+.marginly-table { width: 100%; border-collapse: collapse; background: #fff; }
+.marginly-app > .marginly-table, .marginly-app > form > .marginly-table { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: table; }
+.marginly-table th, .marginly-table td { padding: 10px 12px; border-bottom: 1px solid var(--line-2); text-align: start; vertical-align: middle; }
+.marginly-table thead th { background: #fafbfc; font-size: 12px; font-weight: 500; color: var(--muted); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.marginly-table tbody tr:hover td, .marginly-table tbody tr:hover th { background: #fbfcfd; }
+.marginly-table tfoot th { font-weight: 600; background: #fafbfc; border-top: 1px solid var(--line); border-bottom: 0; }
+.marginly-table .num { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.marginly-table code { font-size: 11px; background: var(--line-2); padding: 1px 5px; border-radius: 4px; }
+.marginly-table a { font-weight: 500; text-decoration: none; }
+.marginly-table a:hover { text-decoration: underline; }
+.marginly-empty-cell { text-align: center !important; color: var(--muted); padding: 32px !important; }
+.marginly-nowrap { white-space: nowrap; }
+.marginly-actions { text-align: end !important; }
+.marginly-link-danger { color: var(--out) !important; }
+
+/* Badges & tags */
+.marginly-app .marginly-badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 500; background: #fdf3e1; color: var(--est); border: 1px dashed var(--est); }
+.marginly-app .marginly-badge-ok { background: var(--in-soft); color: #0b5a54; border: 0; }
+.marginly-app .marginly-badge-warn { background: var(--out-soft); color: #8f1c13; border: 0; }
+.marginly-app .marginly-badge-muted { background: var(--line-2); color: var(--muted); border: 0; }
+.marginly-tag { display: inline-block; padding: 2px 9px; border-radius: 6px; font-size: 12px; background: var(--line-2); color: var(--ink-2); }
+.marginly-tag-variable { background: #e7f0fa; color: #1d4f86; }
+.marginly-tag-operational { background: #f1ecf8; color: #55357f; }
+.marginly-app .marginly-neg { color: var(--out); }
+.marginly-app .marginly-na { color: var(--muted); cursor: help; }
+.marginly-app .marginly-chg { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; background: var(--line-2); color: var(--ink-2); white-space: nowrap; }
+.marginly-app .marginly-chg.marginly-good { background: var(--in-soft); color: #0b5a54; }
+.marginly-app .marginly-chg.marginly-bad { background: var(--out-soft); color: #8f1c13; }
+.marginly-app .nav-tab-wrapper { border-bottom-color: var(--line); margin-bottom: 4px; }
+.marginly-app .nav-tab { border-radius: 8px 8px 0 0; background: transparent; border-color: transparent; color: var(--ink-2); }
+.marginly-app .nav-tab-active { background: #fff; border-color: var(--line); border-bottom-color: #fff; color: var(--ink); }
+.marginly-app .tablenav { height: auto; margin: 12px 0; }
+.marginly-app .page-numbers { display: inline-block; min-width: 32px; padding: 6px 8px; text-align: center; border-radius: 6px; text-decoration: none; }
+.marginly-app .page-numbers.current { background: var(--ink); color: #fff; }
+.marginly-cost-input.marginly-changed { background: #f0f6fc; }
+.marginly-adorn:has(.marginly-changed) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+/* Status */
+.marginly-status-table th { width: 280px; color: var(--ink-2); font-weight: 500; }
+.marginly-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (max-width: 960px) {
+	.marginly-section, .marginly-split { grid-template-columns: 1fr; }
+	.marginly-rules-head { display: none; }
+	.marginly-rule, .marginly-rules-ship .marginly-rule { grid-template-columns: 1fr 1fr; }
+	.marginly-rule-name { grid-column: 1 / -1; }
+	.marginly-expense-form { position: static; }
+	.marginly-card-wide { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .marginly-switch-track, .marginly-switch-track::after { transition: none; } }
+
+/* ===================================================================
+   Profit dashboard — reads as a profit statement.
+   Teal = money in, red = money out, ink = subtotals, amber = estimates.
+   =================================================================== */
+.marginly-app {
+	--ink: #17212f; --ink-2: #4a5565; --muted: #6b7584; --line: #e2e6eb; --line-2: #eef1f4;
+	--in: #0f766e; --in-soft: #d3ece8; --out: #b42318; --out-soft: #f7dcd8; --est: #a16207;
+	--accent: #2271b1; --fig: Georgia, "Iowan Old Style", "Times New Roman", serif;
+	color: var(--ink); max-width: 1320px;
+}
+.marginly-dash .num, .marginly-dash .marginly-money { font-variant-numeric: tabular-nums lining-nums; }
+.marginly-dash .marginly-neg { color: var(--out); }
+.marginly-dash h2 { font-size: 15px; font-weight: 600; margin: 0; color: var(--ink); }
+
+/* Header */
+.marginly-d-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 18px 0 6px; }
+.marginly-d-head h1 { font-size: 26px; font-weight: 600; margin: 0 8px 0 0; padding: 0; color: var(--ink); }
+.marginly-d-periods { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 3px; }
+.marginly-d-periods a { padding: 6px 12px; border-radius: 6px; color: var(--ink-2); text-decoration: none; font-weight: 500; }
+.marginly-d-periods a:hover { color: var(--ink); background: var(--line-2); }
+.marginly-d-periods a[aria-current="true"] { background: var(--ink); color: #fff; }
+.marginly-d-periods a:focus-visible, .marginly-d-options summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; box-shadow: none; }
+.marginly-d-options { position: relative; }
+.marginly-d-options summary { list-style: none; cursor: pointer; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink-2); font-weight: 500; }
+.marginly-d-options summary::-webkit-details-marker { display: none; }
+.marginly-d-options summary::after { content: ""; display: inline-block; margin-inline-start: 8px; border: 4px solid transparent; border-top-color: currentColor; transform: translateY(2px); }
+.marginly-d-options[open] summary { border-color: var(--ink-2); }
+.marginly-d-options form { position: absolute; z-index: 20; inset-inline-start: 0; top: calc(100% + 6px); width: 300px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 12px 32px -12px rgba(23, 33, 47, .35); }
+.marginly-d-options label { display: grid; gap: 4px; color: var(--ink-2); font-size: 12px; }
+.marginly-d-options label.marginly-d-check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
+.marginly-d-options input[type="date"], .marginly-d-options select { width: 100%; max-width: none; }
+.marginly-d-cur { padding: 4px 10px; border-radius: 999px; background: var(--line-2); color: var(--ink-2); font-weight: 600; font-size: 12px; }
+.marginly-d-context { color: var(--muted); margin: 0 0 14px; }
+
+/* Notes */
+.marginly-d-notes { display: grid; gap: 8px; margin-bottom: 16px; }
+.marginly-d-note { padding: 10px 14px; border-radius: 8px; background: #fff; border: 1px solid var(--line); border-inline-start-width: 4px; color: var(--ink-2); }
+.marginly-d-note-warn { border-inline-start-color: var(--out); }
+.marginly-d-note-warn strong { color: var(--ink); }
+.marginly-d-note-est { border-inline-start-color: var(--est); display: flex; align-items: center; gap: 10px; }
+.marginly-d-est-swatch { width: 18px; height: 12px; border-radius: 2px; flex: none; background: repeating-linear-gradient(135deg, var(--est) 0 2px, #fdf3e1 2px 5px); }
+
+/* Bridge (hero) */
+.marginly-d-bridge { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 6px 6px 18px; margin-bottom: 16px; }
+.marginly-d-stops { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+.marginly-d-stop { margin: 0; padding: 18px 22px 16px; position: relative; display: flex; flex-direction: column; gap: 4px; }
+.marginly-d-stop + .marginly-d-stop::before { content: ""; position: absolute; inset-inline-start: -7px; top: 34px; width: 12px; height: 12px; border-top: 2px solid var(--line); border-inline-end: 2px solid var(--line); transform: rotate(45deg); }
+[dir="rtl"] .marginly-d-stop + .marginly-d-stop::before { transform: rotate(-135deg); }
+.marginly-d-stop-label { color: var(--ink-2); font-weight: 600; }
+.marginly-d-stop-value { font-family: var(--fig); font-size: 30px; line-height: 1.15; font-weight: 600; letter-spacing: -.01em; }
+.marginly-d-stop-value .marginly-money { color: var(--ink); }
+.marginly-d-stop.is-neg .marginly-d-stop-value .marginly-money { color: var(--out); }
+.marginly-d-stop-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; }
+.marginly-d-margin { color: var(--ink-2); }
+.marginly-d-stop-help { color: var(--muted); font-size: 12px; line-height: 1.4; max-width: 30ch; }
+.marginly-d-stop-final { background: #f7f9fb; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); }
+.marginly-d-waterfall { position: relative; height: 270px; padding: 6px 16px 0; border-top: 1px solid var(--line-2); margin-top: 6px; }
+
+/* Change chips (all dashboard comparisons) */
+.marginly-dash .marginly-chg { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; background: var(--line-2); color: var(--ink-2); white-space: nowrap; }
+.marginly-dash .marginly-chg.marginly-good { background: var(--in-soft); color: #0b5a54; }
+.marginly-dash .marginly-chg.marginly-bad { background: var(--out-soft); color: #8f1c13; }
+
+/* Rows & panels */
+.marginly-d-row { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
+.marginly-d-row-even { grid-template-columns: 1fr 1fr; }
+.marginly-d-panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; min-width: 0; }
+.marginly-d-panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.marginly-d-sub { color: var(--muted); margin: 0; }
+.marginly-d-panel-wide { display: flex; flex-direction: column; }
+.marginly-d-trend { position: relative; height: 260px; flex: 1 1 auto; min-height: 260px; }
+.marginly-d-legend { display: inline-flex; gap: 6px 14px; flex-wrap: wrap; align-items: center; color: var(--ink-2); font-size: 12px; }
+.marginly-d-legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-inline-end: -8px; }
+.marginly-d-legend .k-rev { background: #8fb3d9; height: 8px; }
+.marginly-d-legend .k-gp { background: var(--in); }
+.marginly-d-legend .k-cp { background: var(--ink); }
+.marginly-d-table-toggle { margin-top: 10px; }
+.marginly-d-table-toggle summary { cursor: pointer; color: var(--accent); }
+
+/* Cost share list */
+.marginly-d-share { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.marginly-d-share li { display: grid; grid-template-columns: 1fr auto 52px; gap: 2px 10px; align-items: baseline; margin: 0; }
+.marginly-d-share-label { color: var(--ink); }
+.marginly-d-share-amt { color: var(--ink-2); font-size: 12px; }
+.marginly-d-share-pct { text-align: end; font-weight: 600; font-variant-numeric: tabular-nums; }
+.marginly-d-share-bar { grid-column: 1 / -1; height: 6px; background: var(--line-2); border-radius: 3px; overflow: hidden; }
+.marginly-d-share-bar span { display: block; height: 100%; background: var(--out); opacity: .78; border-radius: 3px; }
+.marginly-d-est { font-size: 11px; color: var(--est); border: 1px dashed var(--est); border-radius: 4px; padding: 0 4px; }
+.marginly-d-share-total { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--ink-2); }
+.marginly-d-share-total strong { font-family: var(--fig); font-size: 20px; color: var(--in); }
+.marginly-d-share-total.is-neg strong { color: var(--out); }
+
+/* Orders strip */
+.marginly-d-strip { display: flex; flex-wrap: wrap; align-items: stretch; background: #fff; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 16px; }
+.marginly-d-strip > div { flex: 1 1 180px; padding: 14px 18px; display: flex; flex-direction: column; gap: 4px; border-inline-end: 1px solid var(--line-2); }
+.marginly-d-strip-label { color: var(--ink-2); font-size: 12px; }
+.marginly-d-strip-value { font-family: var(--fig); font-size: 20px; font-weight: 600; }
+.marginly-d-strip > div .marginly-chg { align-self: flex-start; }
+.marginly-d-strip-link { align-self: center; padding: 0 18px; white-space: nowrap; }
+
+/* Tables */
+.marginly-d-table { width: 100%; border-collapse: collapse; }
+.marginly-d-table th, .marginly-d-table td { padding: 8px 6px; border-bottom: 1px solid var(--line-2); text-align: start; vertical-align: middle; }
+.marginly-d-table thead th { font-size: 12px; font-weight: 500; color: var(--muted); border-bottom-color: var(--line); }
+.marginly-d-table .num { text-align: end; white-space: nowrap; }
+.marginly-d-table tbody tr:last-child th, .marginly-d-table tbody tr:last-child td { border-bottom: 0; }
+.marginly-d-products td:first-child { width: 55%; }
+.marginly-d-pname { display: block; }
+.marginly-d-pbar { display: block; height: 4px; margin-top: 5px; background: var(--line-2); border-radius: 2px; overflow: hidden; }
+.marginly-d-pbar span { display: block; height: 100%; background: var(--in); }
+.marginly-d-pbar.is-neg span { background: var(--out); }
+
+/* P&L statement */
+.marginly-d-pl th[scope="row"] { font-weight: 400; color: var(--ink); }
+.marginly-d-pl tr.is-less th[scope="row"] { padding-inline-start: 22px; color: var(--ink-2); }
+.marginly-d-pl tr.is-sub th, .marginly-d-pl tr.is-sub td { font-weight: 600; border-top: 1px solid var(--ink-2); background: #fafbfc; }
+.marginly-d-pl tr.is-total th, .marginly-d-pl tr.is-total td { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: 3px double var(--ink); font-size: 14px; }
+.marginly-d-pl tr.is-total .marginly-money { font-family: var(--fig); font-size: 16px; }
+.marginly-d-pl-margin { font-weight: 400; font-size: 12px; color: var(--muted); margin-inline-start: 6px; }
+.marginly-d-muted { color: var(--muted); }
+.marginly-d-muted .marginly-money { color: var(--muted); }
+.marginly-d-foot { color: var(--muted); margin: 14px 0 0; max-width: 90ch; }
+.marginly-d-empty { background: #fff; border: 1px dashed var(--line); border-radius: 14px; padding: 48px; text-align: center; color: var(--ink-2); }
+
+@media (max-width: 1100px) {
+	.marginly-d-stops { grid-template-columns: repeat(2, 1fr); }
+	.marginly-d-stop + .marginly-d-stop::before { display: none; }
+	.marginly-d-row, .marginly-d-row-even { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+	.marginly-d-stops { grid-template-columns: 1fr; }
+	.marginly-d-stop-value { font-size: 26px; }
+	.marginly-d-pl td:nth-child(3), .marginly-d-pl th:nth-child(3), .marginly-d-pl td:nth-child(4), .marginly-d-pl th:nth-child(4) { display: none; }
+}
+
+.marginly-d-pl th[scope="row"] { width: 42%; }
+.marginly-d-pl td:last-child { width: 14%; }
