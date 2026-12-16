@@ -3,7 +3,8 @@
 # Works only after WordPress.org approves the plugin (the SVN repository
 # https://plugins.svn.wordpress.org/marginly-profit-analytics must exist).
 #
-# One-time setup (GitHub repo → Settings → Secrets and variables → Actions):
+# One-time setup (GitHub repo → Settings → Secrets and variables → Actions).
+# The secrets live in the GitHub environment named "SVN_USERNAME":
 #   SVN_USERNAME  your WordPress.org username (whyviru)
 #   SVN_PASSWORD  the SVN password from profiles.wordpress.org → Account & Security → SVN credentials
 #
@@ -32,6 +33,7 @@ permissions:
 jobs:
   release:
     if: github.event_name == 'push'
+    environment: SVN_USERNAME
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,6 +56,7 @@ jobs:
 
   assets:
     if: github.event_name == 'workflow_dispatch'
+    environment: SVN_USERNAME
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
