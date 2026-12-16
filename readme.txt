@@ -1,5 +1,5 @@
 === Marginly – Profit Analytics for WooCommerce ===
-Contributors: whyiamviren
+Contributors: whyviru
 Tags: profit, cost of goods, cogs, woocommerce reports, margin
 Requires at least: 7.1
 Tested up to: 7.2
