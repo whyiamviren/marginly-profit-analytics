@@ -1,0 +1,68 @@
+# Publishes Marginly to the WordPress.org plugin directory.
+#
+# Works only after WordPress.org approves the plugin (the SVN repository
+# https://plugins.svn.wordpress.org/marginly-profit-analytics must exist).
+#
+# One-time setup (GitHub repo → Settings → Secrets and variables → Actions):
+#   SVN_USERNAME  your WordPress.org username (whyviru)
+#   SVN_PASSWORD  the SVN password from profiles.wordpress.org → Account & Security → SVN credentials
+#
+# Release: bump "Version" in marginly-profit-analytics.php and "Stable tag" in readme.txt,
+# then push a tag that matches, e.g.  git tag 1.0.0 && git push origin 1.0.0
+# Assets only (icon, banner, screenshots, readme): Actions → "WordPress.org" → Run workflow.
+
+name: WordPress.org
+
+on:
+  push:
+    tags:
+      - "*.*.*"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "What to publish"
+        type: choice
+        options:
+          - assets-and-readme
+        default: assets-and-readme
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tag matches plugin version and stable tag
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VER=$(grep -m1 -E '^\s*\*?\s*Version:' marginly-profit-analytics.php | sed -E 's/.*Version:\s*//' | tr -d '[:space:]')
+          STABLE=$(grep -m1 -E '^Stable tag:' readme.txt | sed -E 's/Stable tag:\s*//' | tr -d '[:space:]')
+          echo "tag=$TAG version=$VER stable=$STABLE"
+          test "$TAG" = "$VER" && test "$TAG" = "$STABLE"
+
+      - name: Deploy to WordPress.org SVN
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: marginly-profit-analytics
+          ASSETS_DIR: .wordpress-org
+
+  assets:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update readme and directory assets on WordPress.org
+        uses: 10up/action-wordpress-plugin-asset-update@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: marginly-profit-analytics
+          ASSETS_DIR: .wordpress-org
+          IGNORE_OTHER_FILES: true
