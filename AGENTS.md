@@ -1,17 +1,15 @@
-# AGENTS.md — Marginly (working name)
+# AGENTS.md — Marginly
 
 Guidance for any contributor working in this repository. Read this first, then `docs/DECISIONS.md`.
 
-> **Naming blocker.** "Marginly" and the slug `marginly-profit-analytics` conflict with the Woo trademark guidelines and the WordPress.org restricted-terms check. The product name, slug, text domain, namespace, prefix and REST namespace are **provisional** until decision D-01 in `docs/DECISIONS.md` is approved. All identifiers below are written so they can be changed with one global find-and-replace before Phase 1 starts.
-
 ## Current status
 
-- Phase: **0 — Research, architecture and documentation (complete, awaiting approval)**
-- No implementation code exists yet. Do not start Phase 1 without written approval.
-- Approval register: `docs/DECISIONS.md`
+- Version **1.0.0**, submitted to the WordPress.org plugin directory on 2026-12-16 (slug `marginly-profit-analytics`, awaiting review).
+- Name and slug are final (decision D-01 in `docs/DECISIONS.md`): Plugin Check passes with no errors or warnings.
+- Releases go to WordPress.org through `.github/workflows/wporg-deploy.yml` when a version tag is pushed; directory artwork lives in `.wordpress-org/`.
 - Implementation checklist: `docs/ROADMAP.md` § Implementation checklist
 
-## Provisional identifiers
+## Identifiers
 
 | Item | Value |
 |---|---|
