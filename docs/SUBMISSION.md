@@ -5,7 +5,7 @@ Status on 2026-12-16: the release ZIP passes Plugin Check with no errors or warn
 ## Before you submit (owner actions)
 
 1. **WordPress.org account.** `readme.txt` lists `Contributors: whyiamviren`. Replace it with your exact WordPress.org username (case-sensitive) if different.
-2. **Check the name is free.** Open https://wordpress.org/plugins/marginly-profit-analytics/ — it should be "not found". Also search the directory for "Marginly".
+2. **Check the name is free.** Open https://wordpress.org/plugins/marginly-profit-analytics/: it should be "not found". Also search the directory for "Marginly".
 3. **Optional but recommended:** add `Plugin URI` / `Author URI` headers if you have a product page (e.g. on nextdevera.com). Do not use "woo" in any domain you link.
 4. **Screenshots and banner** go to the SVN `/assets` folder after approval, not in the ZIP:
    - `screenshot-1.png` … `screenshot-5.png` matching the captions in readme.txt

@@ -1,6 +1,6 @@
 <?php
 /**
- * CSV exports — same ReportService as the screens, formula-safe, capability + nonce protected.
+ * CSV exports: same ReportService as the screens, formula-safe, capability + nonce protected.
  *
  * @package Marginly
  */

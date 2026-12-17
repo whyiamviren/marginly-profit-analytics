@@ -237,7 +237,7 @@ final class Snapshotter {
 			}
 		}
 
-		// Shipping cost (§7.2) — never assumed equal to shipping income.
+		// Shipping cost (§7.2), never assumed equal to shipping income.
 		$ship_actual = $order->get_meta( self::META_SHIP_ACTUAL );
 		$ship_cost   = Decimal::zero();
 		$ship_source = 'none';

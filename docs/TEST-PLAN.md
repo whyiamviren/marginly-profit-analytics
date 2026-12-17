@@ -16,9 +16,9 @@ Rule: a test is reported as passed only after it has been executed and its outpu
 
 ## 2. Fixtures
 
-- `tests/fixtures/financial/F01…F12.json` — inputs and expected outputs from `FINANCIAL-CALCULATIONS.md` §12. Expected values are stored as 6-decimal strings; assertions compare exactly (no float tolerance).
-- `tests/fixtures/orders/` — builders that create real WooCommerce orders (via `wc_create_order()` / CRUD) reproducing F1–F12, so integration tests assert the same expected values end to end.
-- `bin/seed-orders.php` (dev only, excluded from ZIP) — deterministic seed (`--orders=100000 --seed=42`) generating products (30 % variable), costs (5 % missing, 2 % explicit zero), coupons (20 % of orders), refunds (8 % partial, 3 % full, half restocked), 3 gateways, 2 shipping methods, 2 currencies (10 % EUR), spread over 3 years in store timezone. Expected aggregate totals are computed independently by a Python script (`bin/expected_totals.py`) from the seed's JSON manifest and compared with the plugin's results.
+- `tests/fixtures/financial/F01…F12.json`: inputs and expected outputs from `FINANCIAL-CALCULATIONS.md` §12. Expected values are stored as 6-decimal strings; assertions compare exactly (no float tolerance).
+- `tests/fixtures/orders/`: builders that create real WooCommerce orders (via `wc_create_order()` / CRUD) reproducing F1–F12, so integration tests assert the same expected values end to end.
+- `bin/seed-orders.php` (dev only, excluded from ZIP): deterministic seed (`--orders=100000 --seed=42`) generating products (30 % variable), costs (5 % missing, 2 % explicit zero), coupons (20 % of orders), refunds (8 % partial, 3 % full, half restocked), 3 gateways, 2 shipping methods, 2 currencies (10 % EUR), spread over 3 years in store timezone. Expected aggregate totals are computed independently by a Python script (`bin/expected_totals.py`) from the seed's JSON manifest and compared with the plugin's results.
 
 ## 3. Coverage matrix (brief §14 → tests)
 

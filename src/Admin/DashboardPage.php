@@ -237,7 +237,7 @@ final class DashboardPage {
 			}
 			$pct   = $base->is_positive() ? $r[1]->mul( 100 )->div( $base ) : null;
 			$width = null === $pct ? 0 : max( 1, min( 100, (float) $pct->round( 1 ) ) );
-			echo '<li><span class="marginly-d-share-label">' . esc_html( $r[0] ) . ( $r[2] && $m['has_estimated'] ? ' <span class="marginly-d-est" title="' . esc_attr__( 'Includes estimates', 'marginly-profit-analytics' ) . '">' . esc_html__( 'est.', 'marginly-profit-analytics' ) . '</span>' : '' ) . '</span><span class="marginly-d-share-amt">' . View::money( $r[1], $cur ) . '</span><span class="marginly-d-share-pct">' . ( null === $pct ? '—' : esc_html( number_format_i18n( (float) $pct->round( 1 ), 1 ) . '%' ) ) . '</span><span class="marginly-d-share-bar" aria-hidden="true"><span style="width:' . esc_attr( $width ) . '%"></span></span></li>'; // phpcs:ignore WordPress.Security.EscapeOutput
+			echo '<li><span class="marginly-d-share-label">' . esc_html( $r[0] ) . ( $r[2] && $m['has_estimated'] ? ' <span class="marginly-d-est" title="' . esc_attr__( 'Includes estimates', 'marginly-profit-analytics' ) . '">' . esc_html__( 'est.', 'marginly-profit-analytics' ) . '</span>' : '' ) . '</span><span class="marginly-d-share-amt">' . View::money( $r[1], $cur ) . '</span><span class="marginly-d-share-pct">' . ( null === $pct ? esc_html__( 'n/a', 'marginly-profit-analytics' ) : esc_html( number_format_i18n( (float) $pct->round( 1 ), 1 ) . '%' ) ) . '</span><span class="marginly-d-share-bar" aria-hidden="true"><span style="width:' . esc_attr( $width ) . '%"></span></span></li>'; // phpcs:ignore WordPress.Security.EscapeOutput
 		}
 		echo '</ul>';
 		$kept = $m['net_profit'];
@@ -320,7 +320,7 @@ final class DashboardPage {
 			if ( ! empty( $r[4] ) ) {
 				echo ' <span class="marginly-d-pl-margin">' . View::pct( $m[ $r[4] ] ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput
 			}
-			echo '</th><td class="num">' . View::money( $shown, $cur ) . '</td><td class="num marginly-d-muted">' . ( null === $share ? '—' : esc_html( number_format_i18n( (float) $share->round( 1 ), 1 ) . '%' ) ) . '</td><td class="num marginly-d-muted">' . View::money( $pshown, $cur ) . '</td><td class="num">' . View::change( $v, $p[ $r[1] ], false, ! empty( $r[3] ) ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput
+			echo '</th><td class="num">' . View::money( $shown, $cur ) . '</td><td class="num marginly-d-muted">' . ( null === $share ? esc_html__( 'n/a', 'marginly-profit-analytics' ) : esc_html( number_format_i18n( (float) $share->round( 1 ), 1 ) . '%' ) ) . '</td><td class="num marginly-d-muted">' . View::money( $pshown, $cur ) . '</td><td class="num">' . View::change( $v, $p[ $r[1] ], false, ! empty( $r[3] ) ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput
 		}
 		echo '</tbody></table><p class="marginly-d-foot">' . esc_html__( 'Gross profit is product sales minus product cost. Contribution also subtracts payment fees, shipping costs and variable expenses such as ads. Net profit subtracts running costs too. Average order value and profit per order count refunds against the original order.', 'marginly-profit-analytics' ) . '</p></section>';
 	}

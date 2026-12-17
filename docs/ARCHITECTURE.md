@@ -23,11 +23,11 @@ Key properties:
 ## 2. Boot sequence
 
 1. `marginly-profit-analytics.php`: header, `defined('ABSPATH') || exit;`, constants (`MARGINLY_VERSION`, `MARGINLY_FILE`, `MARGINLY_PATH`), Composer autoloader (prefixed vendor), `register_activation_hook`, `register_deactivation_hook`.
-2. `before_woocommerce_init`: declare compatibility via `FeaturesUtil::declare_compatibility()` for `custom_order_tables` and `cart_checkout_blocks` (and any other feature WooCommerce asks extensions to declare at that time, e.g. COGS if it becomes declarable) — **only after the matching tests pass** (Phase 6). Must live in the main file so it also runs under WP-CLI.
+2. `before_woocommerce_init`: declare compatibility via `FeaturesUtil::declare_compatibility()` for `custom_order_tables` and `cart_checkout_blocks` (and any other feature WooCommerce asks extensions to declare at that time, e.g. COGS if it becomes declarable): **only after the matching tests pass** (Phase 6). Must live in the main file so it also runs under WP-CLI.
 3. `plugins_loaded` (priority 20): if WooCommerce is missing or below the minimum version, register an admin notice and stop. `Requires Plugins: woocommerce` header is also set, so WordPress blocks activation without WooCommerce.
 4. `Plugin::boot()` builds a small hand-written container (no framework) and registers services by context: always (sync listeners, jobs, REST), admin only (menus, assets, onboarding), never on the storefront except the order hooks.
 
-Activation: create tables (`dbDelta`), seed categories, add capabilities, set `marginly_onboarding = pending`. No order processing on activation — the historical import is started from onboarding. Deactivation: unschedule recurring actions only; no data removal.
+Activation: create tables (`dbDelta`), seed categories, add capabilities, set `marginly_onboarding = pending`. No order processing on activation: the historical import is started from onboarding. Deactivation: unschedule recurring actions only; no data removal.
 
 ## 3. Module map
 
@@ -94,14 +94,14 @@ Free plugin exposes, documents and tests these; it contains no Pro code:
 | Extension point | Type | Purpose |
 |---|---|---|
 | `Marginly\Extension\CostSourceInterface` + filter `marginly_cost_sources` | interface | additional cost providers |
-| `Marginly\Extension\GatewayFeeProviderInterface` + filter `marginly_gateway_fee_providers` | interface | actual fee import (Stripe, PayPal…) — sets `fee_source = actual` |
+| `Marginly\Extension\GatewayFeeProviderInterface` + filter `marginly_gateway_fee_providers` | interface | actual fee import (Stripe, PayPal…), which sets `fee_source = actual` |
 | `Marginly\Extension\ExpenseProviderInterface` + filter `marginly_expense_providers` | interface | ad platforms, recurring expenses; must use `external_ref` dedupe |
 | `Marginly\Extension\CurrencyConverterInterface` + filter `marginly_currency_converter` | interface | multi-currency consolidation; free plugin returns null (no conversion) |
 | filter `marginly_report_registry` | filter | register additional reports/pages |
 | filter `marginly_rest_routes` | filter | register extra REST routes under the same permission model |
 | action `marginly_order_snapshot_saved` ( `$order_id, OrderResult $result` ) | action | alerts, forecasting |
 | action `marginly_summaries_rebuilt` ( `array $dates, string $currency` ) | action | email/PDF reports |
-| filter `marginly_order_input` ( `OrderInput $input, WC_Order $order` ) | filter | adjust inputs (e.g. marketplace commissions as order costs) — result is validated |
+| filter `marginly_order_input` ( `OrderInput $input, WC_Order $order` ) | filter | adjust inputs (e.g. marketplace commissions as order costs); the result is validated |
 | JS slot fills `marginly.dashboard.after-kpis`, `marginly.order.drilldown` | `@wordpress/plugins` slots | UI extensions |
 
 Interfaces carry `@since` tags and are covered by contract tests. Breaking changes require a major version.

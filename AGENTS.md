@@ -1,4 +1,4 @@
-# AGENTS.md — Marginly
+# AGENTS.md: Marginly
 
 Guidance for any contributor working in this repository. Read this first, then `docs/DECISIONS.md`.
 
@@ -25,9 +25,9 @@ Guidance for any contributor working in this repository. Read this first, then `
 
 ## Non-negotiable rules
 
-1. **Financial accuracy first.** All money math goes through `Marginly\Finance\Money` / `Decimal`. Never use PHP floats for money. Never round until presentation. Rules live in `docs/FINANCIAL-CALCULATIONS.md` — the code must match that document, and any change to a rule changes the document first.
+1. **Financial accuracy first.** All money math goes through `Marginly\Finance\Money` / `Decimal`. Never use PHP floats for money. Never round until presentation. Rules live in `docs/FINANCIAL-CALCULATIONS.md`: the code must match that document, and any change to a rule changes the document first.
 2. **Unknown is not zero.** A missing cost is `null`, carried as "missing", and reported. Only an explicitly entered `0` is a zero cost.
-3. **WooCommerce is the source of truth for orders and products.** Use `wc_get_orders()`, `wc_get_order()`, `wc_get_product()` and CRUD getters. Never query `posts`/`postmeta` or `wc_orders*` tables for orders. Never use WooCommerce Analytics lookup tables (`wc_order_stats`, `wc_order_product_lookup`) — they are internal.
+3. **WooCommerce is the source of truth for orders and products.** Use `wc_get_orders()`, `wc_get_order()`, `wc_get_product()` and CRUD getters. Never query `posts`/`postmeta` or `wc_orders*` tables for orders. Never use WooCommerce Analytics lookup tables (`wc_order_stats`, `wc_order_product_lookup`): they are internal.
 4. **HPOS and legacy storage both supported.** Order meta goes through `$order->get_meta()` / `update_meta_data()` / `save()`.
 5. **No currency mixing.** Every aggregate is keyed by currency. No totals across currencies in the free plugin.
 6. **Historical integrity.** Changing a product cost never changes past order snapshots. Backfills are explicit, logged in the audit table, and flagged `estimated`.
@@ -51,7 +51,7 @@ marginly-profit-analytics/
 │   ├── Plugin.php             # service container wiring
 │   ├── Admin/                 # menu pages, asset loading, onboarding
 │   ├── Rest/                  # controllers (one per resource)
-│   ├── Finance/               # Money, Decimal, Calculator, Rules — pure PHP, no WP calls
+│   ├── Finance/               # Money, Decimal, Calculator, Rules: pure PHP, no WP calls
 │   ├── Costs/                 # CostResolver, sources (Native, Plugin, ThirdParty), history
 │   ├── Orders/                # Snapshotter, SyncListener, Reconciler
 │   ├── Expenses/              # repository, categories
@@ -92,5 +92,5 @@ bin/build-zip.sh                 # production ZIP in dist/
 ## Environment notes (from Phase 0 inspection, 2026-12-16)
 
 - Workspace had no existing repository; this is a fresh project.
-- Available: PHP 8.3.6 CLI, Node 22, npm 10, git, Composer (plugins disabled in non-interactive mode — Strauss must run as a script, not a Composer plugin).
+- Available: PHP 8.3.6 CLI, Node 22, npm 10, git, Composer (plugins disabled in non-interactive mode: Strauss must run as a script, not a Composer plugin).
 - Not available: MySQL/MariaDB, WP-CLI, Docker. Integration and E2E tests need `@wordpress/env` (Docker) in CI or on a developer machine. Performance tests (10k / 100k orders) must run in CI or locally, not in this workspace.

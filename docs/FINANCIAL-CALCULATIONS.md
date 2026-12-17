@@ -17,7 +17,7 @@ Version 0.1 (Phase 0 draft). This document is normative: the calculation engine 
 | Internal type | `Decimal` (wrapper around `brick/math` BigDecimal) **[D-11]** |
 | Internal scale | 6 decimal places for amounts; 10 for rates |
 | Storage | `DECIMAL(20,6)` for amounts, `DECIMAL(12,8)` for percentages stored as fractions |
-| Rounding during calculation | none — sums of unrounded values |
+| Rounding during calculation | none: sums of unrounded values |
 | Rounding for display/export | `ROUND_HALF_UP` (away from zero for .5) to the currency's decimals (`wc_get_price_decimals()` for store currency; ISO 4217 minor units for others) |
 | Percentages | computed unrounded, displayed at 1 decimal in tiles, 2 in tables and CSV |
 | Floats | forbidden for money; values read from WooCommerce (strings/floats) are converted with `Decimal::of((string) $value)` after `wc_format_decimal()` |
@@ -94,7 +94,7 @@ Snapshot immutability: once an item's unit cost is captured (`_marginly_unit_cos
 
 For each refund `r` (a `WC_Order_Refund`):
 
-- `restocked_qty_{r,i}` — quantity of item `i` restocked by that refund. WooCommerce records restocking through the `_restock_refunded_items` meta on the order item; the per-refund restock quantity is captured by listening to `woocommerce_restock_refunded_item` and stored on our refund snapshot. (Exact meta key and hook signature to be re-verified against WooCommerce 11.3/11.4 source at the start of Phase 3.)
+- `restocked_qty_{r,i}`: quantity of item `i` restocked by that refund. WooCommerce records restocking through the `_restock_refunded_items` meta on the order item; the per-refund restock quantity is captured by listening to `woocommerce_restock_refunded_item` and stored on our refund snapshot. (Exact meta key and hook signature to be re-verified against WooCommerce 11.3/11.4 source at the start of Phase 3.)
 - Mode `restocked_only` (default): `reversible_qty_i = Σ_r restocked_qty_{r,i}`
 - Mode `never`: `reversible_qty_i = 0`
 - Mode `always`: `reversible_qty_i = rqty_i`
@@ -154,7 +154,7 @@ contribution_profit    = net_revenue − adjusted_cogs − variable_order_costs 
 estimated_net_profit   = contribution_profit − operational_expenses
 ```
 
-Margins (`null` → displayed as "—" with tooltip "Not meaningful: revenue is zero or negative"):
+Margins (`null` → displayed as "n/a" with tooltip "Not meaningful: revenue is zero or negative"):
 
 ```
 gross_margin_pct        = gross_profit / net_product_sales × 100      if net_product_sales > 0 else null
@@ -196,7 +196,7 @@ Common setup unless stated: store currency USD (2 decimals), store timezone `Asi
 
 Products: **A** price 50.00 cost 20.00; **B** price 30.00 cost 12.00.
 
-**F1 — Basic order with coupon.** 2 × A, 1 × B, 10 % coupon, shipping 10.00, actual shipping cost 7.50, paid via stripe.
+**F1: Basic order with coupon.** 2 × A, 1 × B, 10 % coupon, shipping 10.00, actual shipping cost 7.50, paid via stripe.
 Lines: A sub 100.00 tot 90.00; B sub 30.00 tot 27.00. Tax 12.70. Order total 139.70.
 
 | Metric | Expected |
@@ -214,9 +214,9 @@ Lines: A sub 100.00 tot 90.00; B sub 30.00 tot 27.00. Tax 12.70. Order total 139
 | contribution_profit (raw) | 63.148700 → 63.15 |
 | contribution_margin_pct | 49.72 |
 
-**F2 — Tax-inclusive pricing.** Same as F1 but prices entered inclusive of 10 % tax (A 55.00, B 33.00). Expected revenue and profit figures identical to F1 (within storage precision); tax never appears in revenue.
+**F2: Tax-inclusive pricing.** Same as F1 but prices entered inclusive of 10 % tax (A 55.00, B 33.00). Expected revenue and profit figures identical to F1 (within storage precision); tax never appears in revenue.
 
-**F3 — Partial quantity refund, restocked.** F1, then refund 1 × A (amount 45.00 + tax 4.50 = 49.50), "restock" ticked.
+**F3: Partial quantity refund, restocked.** F1, then refund 1 × A (amount 45.00 + tax 4.50 = 49.50), "restock" ticked.
 
 | Metric | Expected |
 |---|---|
@@ -230,25 +230,25 @@ Lines: A sub 100.00 tot 90.00; B sub 30.00 tot 27.00. Tax 12.70. Order total 139
 | gateway_fees | 4.351300 (not refunded) |
 | contribution_profit | 38.148700 → 38.15 |
 
-**F3b — Same refund, not restocked.** adjusted_cogs 52.00, gross_profit 20.00, contribution 18.148700 → 18.15.
+**F3b: Same refund, not restocked.** adjusted_cogs 52.00, gross_profit 20.00, contribution 18.148700 → 18.15.
 
-**F4 — Full refund, no restock.** F1 fully refunded (products 117.00 ex-tax, shipping 10.00), no restock. net_revenue 0.00, adjusted_cogs 52.00, contribution −63.851300 → −63.85, all margins "—".
+**F4: Full refund, no restock.** F1 fully refunded (products 117.00 ex-tax, shipping 10.00), no restock. net_revenue 0.00, adjusted_cogs 52.00, contribution −63.851300 → −63.85, all margins "n/a".
 
-**F5 — Missing cost.** F1 with B having no cost. adjusted_cogs (known) 40.00, gross_profit 77.00 with completeness `partial`, missing_cost_items 1, orders_missing_costs 1. With filter "complete costs only": 0 orders, all metrics empty state.
+**F5: Missing cost.** F1 with B having no cost. adjusted_cogs (known) 40.00, gross_profit 77.00 with completeness `partial`, missing_cost_items 1, orders_missing_costs 1. With filter "complete costs only": 0 orders, all metrics empty state.
 
-**F6 — Explicit zero cost.** F1 with B cost `zero_explicit`. adjusted_cogs 40.00, completeness `complete`, gross_profit 77.00.
+**F6: Explicit zero cost.** F1 with B cost `zero_explicit`. adjusted_cogs 40.00, completeness `complete`, gross_profit 77.00.
 
-**F7 — Two currencies.** F1 in USD and an equivalent order in EUR. Two separate result sets; no combined total exists in any API response.
+**F7: Two currencies.** F1 in USD and an equivalent order in EUR. Two separate result sets; no combined total exists in any API response.
 
-**F8 — Timezone boundary.** Order paid at `2026-03-31T19:00:00Z` (= 2026-04-01 00:30 IST) is reported in April, not March. Order paid `2026-03-31T18:29:59Z` is in March.
+**F8: Timezone boundary.** Order paid at `2026-03-31T19:00:00Z` (= 2026-04-01 00:30 IST) is reported in April, not March. Order paid `2026-03-31T18:29:59Z` is in March.
 
-**F9 — Fee lines.** F1 plus a positive fee "Gift wrap" 5.00 and a negative fee "Loyalty" −4.00. other_income 5.00; discounts 17.00; net_product_sales 113.00; net_revenue 128.00.
+**F9: Fee lines.** F1 plus a positive fee "Gift wrap" 5.00 and a negative fee "Loyalty" −4.00. other_income 5.00; discounts 17.00; net_product_sales 113.00; net_revenue 128.00.
 
-**F10 — Refund in a later period.** F1 in March, F3's refund in April. Refund-date mode: March contribution 63.15; April net_revenue −45.00, COGS reversal −20.00 (adjusted_cogs −20.00), contribution −25.00. Order-date mode: March contribution 38.15; April nothing. Sum over both months equal in both modes (38.15 after rounding of the sum of raw values).
+**F10: Refund in a later period.** F1 in March, F3's refund in April. Refund-date mode: March contribution 63.15; April net_revenue −45.00, COGS reversal −20.00 (adjusted_cogs −20.00), contribution −25.00. Order-date mode: March contribution 38.15; April nothing. Sum over both months equal in both modes (38.15 after rounding of the sum of raw values).
 
-**F11 — Amount-only refund.** F1 then refund 11.00 with no lines. manual_ref_net = 11.00 × 127.00 / 139.70 = 10.000000, product_refunds 10.00, flagged `refund_estimated_tax_split`, no COGS reversal.
+**F11: Amount-only refund.** F1 then refund 11.00 with no lines. manual_ref_net = 11.00 × 127.00 / 139.70 = 10.000000, product_refunds 10.00, flagged `refund_estimated_tax_split`, no COGS reversal.
 
-**F12 — Expenses.** For April: business expense Advertising 100.00 (variable), Hosting 30.00 (operational). With F1 in April: contribution 63.148700 − 100.00 = −36.851300 → −36.85; estimated_net_profit −66.851300 → −66.85; net_revenue is 127.00 (> 0), so net_margin = −52.64 %.
+**F12: Expenses.** For April: business expense Advertising 100.00 (variable), Hosting 30.00 (operational). With F1 in April: contribution 63.148700 − 100.00 = −36.851300 → −36.85; estimated_net_profit −66.851300 → −66.85; net_revenue is 127.00 (> 0), so net_margin = −52.64 %.
 
 Edge assertions (unit tests, no fixtures needed): zero denominators return null; negative net revenue returns null margins; previous-period rules in §11; rounding of 0.005 → 0.01 and −0.005 → −0.01; summing 1 000 orders of 0.333333 gives 333.333000 before rounding.
 

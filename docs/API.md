@@ -1,4 +1,4 @@
-# REST API — `marginly-profit-analytics/v1`
+# REST API: `marginly-profit-analytics/v1`
 
 Admin-only API consumed by the plugin's React screens. It is not a public API; there are **no unauthenticated routes**. Every route has a `permission_callback`; every argument has a JSON-schema `type`, `sanitize_callback` and `validate_callback`. Authentication is the standard cookie + `X-WP-Nonce` (`wp_rest`) via `@wordpress/api-fetch`; application passwords also work for users with the capability.
 
@@ -8,7 +8,7 @@ Nothing here is exposed to the Store API, storefront HTML or WooCommerce's publi
 
 - Money values are returned as **strings** with 6 decimals (`"63.148700"`) plus a `display` string formatted for the currency. Clients never do money math.
 - Every financial response includes `currency` and a `meta` block: `{ completeness: { orders_missing_costs, items_missing_costs }, has_estimated, calc_version, generated_at }`.
-- Multi-currency: list endpoints accept `currency` (required when the store has orders in more than one currency; default = store currency). Summary endpoints return `{ currencies: { USD: {...}, EUR: {...} } }` — never a combined total.
+- Multi-currency: list endpoints accept `currency` (required when the store has orders in more than one currency; default = store currency). Summary endpoints return `{ currencies: { USD: {...}, EUR: {...} } }`, never a combined total.
 - Dates: `after`, `before` as `YYYY-MM-DD` in store timezone, or `preset` ∈ `today, yesterday, last_7_days, last_30_days, this_month, last_month, this_year, last_year`. `compare=previous_period` adds a `previous` block and `change` block (see FINANCIAL-CALCULATIONS §11).
 - Pagination: `page`, `per_page` (max 100), headers `X-WP-Total`, `X-WP-TotalPages`.
 - Errors: `WP_Error` with codes prefixed `marginly_` and translated messages, HTTP 400/403/404/409/422.
@@ -68,7 +68,7 @@ Nothing here is exposed to the Store API, storefront HTML or WooCommerce's publi
       },
       "previous": {
         "net_revenue": { "value": "0.000000", "display": "$0.00" },
-        "net_margin_pct": { "value": null, "display": "—", "reason": "marginly_zero_revenue" }
+        "net_margin_pct": { "value": null, "display": "n/a", "reason": "marginly_zero_revenue" }
       },
       "change": {
         "net_revenue": { "type": "new" },

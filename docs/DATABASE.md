@@ -18,7 +18,7 @@ Monetary columns: `DECIMAL(20,6)`. Rates: `DECIMAL(12,8)` (fraction, e.g. 0.029)
 
 ## 2. Tables
 
-### 2.1 `marginly_order_snapshots` — one row per order
+### 2.1 `marginly_order_snapshots`: one row per order
 
 ```sql
 CREATE TABLE {prefix}marginly_order_snapshots (
@@ -68,7 +68,7 @@ CREATE TABLE {prefix}marginly_order_snapshots (
 ) {charset_collate};
 ```
 
-Derived totals (net revenue, profits) are **not** stored here; they are computed by the engine from these components so a rule change needs no schema change. `calc_version` lets Rebuild find stale rows. `source_hash` = SHA-1 of the order's relevant fields (`date_modified`, item ids/qty/totals, refund ids, our meta) — re-syncing an unchanged order is a no-op (idempotency).
+Derived totals (net revenue, profits) are **not** stored here; they are computed by the engine from these components so a rule change needs no schema change. `calc_version` lets Rebuild find stale rows. `source_hash` = SHA-1 of the order's relevant fields (`date_modified`, item ids/qty/totals, refund ids, our meta): re-syncing an unchanged order is a no-op (idempotency).
 
 ### 2.2 `marginly_order_item_snapshots`
 
@@ -100,7 +100,7 @@ CREATE TABLE {prefix}marginly_order_item_snapshots (
 ) {charset_collate};
 ```
 
-`unit_cost`/`cogs_total` are `NULL` when missing — never 0.
+`unit_cost`/`cogs_total` are `NULL` when missing: never 0.
 
 ### 2.3 `marginly_refund_snapshots`
 
@@ -226,9 +226,9 @@ CREATE TABLE {prefix}marginly_daily_summaries (
 
 Business expenses are summed live from `marginly_expenses` (small table) so edits appear immediately. A day is marked dirty when any order/refund/expense touching it changes; dirty days are rebuilt by a unique async job. Dashboard queries read summaries for full days and fall back to snapshots for "today".
 
-### 2.10 `marginly_jobs` — sync/import/export state
+### 2.10 `marginly_jobs`: sync/import/export state
 
-`id CHAR(36), type (historical_import|rebuild|backfill|export|reconcile|csv_import), status (queued|running|paused|failed|done|cancelled), params_json, cursor_json, processed, total_estimate, errors, last_error TEXT, started_by, created_at_gmt, updated_at_gmt, heartbeat_gmt`. `KEY (type, status)`. Only one active job per type (enforced by `UNIQUE KEY active_type (active_lock)` where `active_lock = type` while queued/running and `NULL` otherwise — MySQL allows multiple NULLs).
+`id CHAR(36), type (historical_import|rebuild|backfill|export|reconcile|csv_import), status (queued|running|paused|failed|done|cancelled), params_json, cursor_json, processed, total_estimate, errors, last_error TEXT, started_by, created_at_gmt, updated_at_gmt, heartbeat_gmt`. `KEY (type, status)`. Only one active job per type (enforced by `UNIQUE KEY active_type (active_lock)` where `active_lock = type` while queued/running and `NULL` otherwise: MySQL allows multiple NULLs).
 
 ### 2.11 `marginly_audit_log`
 

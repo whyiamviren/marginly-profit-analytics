@@ -16,7 +16,7 @@
 
 ## 2. Capabilities (D-13)
 
-`marginly_view_reports`, `marginly_export_reports`, `marginly_manage_costs`, `marginly_manage_expenses`, `marginly_manage_settings`. Added on activation to `administrator` (all) and `shop_manager` (all except settings). Never check roles directly — always `current_user_can()`. Multisite: super admins pass via core. A meta-capability map is not needed (no per-object ownership) except for exports, which also check `export.user_id === get_current_user_id()`.
+`marginly_view_reports`, `marginly_export_reports`, `marginly_manage_costs`, `marginly_manage_expenses`, `marginly_manage_settings`. Added on activation to `administrator` (all) and `shop_manager` (all except settings). Never check roles directly: always `current_user_can()`. Multisite: super admins pass via core. A meta-capability map is not needed (no per-object ownership) except for exports, which also check `export.user_id === get_current_user_id()`.
 
 ## 3. Request handling rules
 
@@ -35,7 +35,7 @@ For every **string** cell: if the first character is one of `= + - @ \t \r` or t
 
 ## 5. Privacy
 
-- No personal data is collected beyond what WooCommerce already holds. Snapshots store order ID, dates, status, currency, amounts, payment method id, product ids/names/SKUs — no customer names, emails, addresses or IPs.
+- No personal data is collected beyond what WooCommerce already holds. Snapshots store order ID, dates, status, currency, amounts, payment method id, product ids/names/SKUs: no customer names, emails, addresses or IPs.
 - Order report search is by order number only. The drill-down links to the WooCommerce order screen for customer details (governed by WooCommerce capabilities).
 - Integration with WordPress personal data exporter/eraser: not needed (no personal data), documented in readme Privacy section. `wp_add_privacy_policy_content()` text states the plugin stores no customer personal data and sends nothing externally.
 - No telemetry, no remote requests, no external assets. A CI check greps the build for `http://`/`https://` URLs in enqueued assets and for `wp_remote_` calls.
@@ -49,8 +49,8 @@ For every **string** cell: if the first character is one of `= + - @ \t \r` or t
 
 ## 7. Security testing (Phase 6)
 
-- PHPCS with `WordPress-Extra`, `WordPress.Security` sniffs, `PHPCompatibilityWP` — zero errors.
-- Plugin Check (PCP) — zero errors; warnings justified in the release checklist.
+- PHPCS with `WordPress-Extra`, `WordPress.Security` sniffs, `PHPCompatibilityWP`: zero errors.
+- Plugin Check (PCP): zero errors; warnings justified in the release checklist.
 - Integration tests: every REST route called as anonymous, subscriber, customer, shop manager, administrator; expected 401/403/200 matrix.
 - Tests for nonce absence on admin-post downloads, cross-user export access, path traversal in export id, oversized/malformed CSV, SQL meta-characters in search, XSS payloads in product names and expense titles (rendered as text).
 - Storefront and Store API responses for a product with a cost are asserted to contain no cost/profit fields.

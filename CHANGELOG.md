@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning: [SemVer](https://semver.org/).
 
-## [1.0.0] — release candidate (2026-12-16)
+## [1.0.0]: release candidate (2026-12-16)
 
 ### Added
 - Profit dashboard with revenue-to-profit waterfall, profit statement and period comparison.

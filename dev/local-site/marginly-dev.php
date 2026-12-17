@@ -51,7 +51,7 @@ try {
 					'unit'        => count( $unit ),
 					'integration' => count( $integ ),
 					'failed'      => $fail,
-					'results'     => array_map( static fn( $r ) => ( $r[1] ? 'PASS ' : 'FAIL ' ) . $r[0] . ( $r[1] ? '' : ' — ' . ( $r[2] ?? '' ) ), $integ ),
+					'results'     => array_map( static fn( $r ) => ( $r[1] ? 'PASS ' : 'FAIL ' ) . $r[0] . ( $r[1] ? '' : ': ' . ( $r[2] ?? '' ) ), $integ ),
 				),
 				JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE
 			);

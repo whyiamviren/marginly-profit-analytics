@@ -1,4 +1,4 @@
-/* Marginly admin — one design system for every screen. Scoped to .marginly-app. */
+/* Marginly admin: one design system for every screen. Scoped to .marginly-app. */
 .marginly-app [hidden] { display: none !important; }
 .marginly-app { --radius: 10px; --field-h: 38px; --focus: 0 0 0 2px #fff, 0 0 0 4px var(--accent); }
 .marginly-app h2 { font-size: 15px; font-weight: 600; margin: 0 0 4px; color: var(--ink); }
@@ -187,7 +187,7 @@
 @media (prefers-reduced-motion: reduce) { .marginly-switch-track, .marginly-switch-track::after { transition: none; } }
 
 /* ===================================================================
-   Profit dashboard — reads as a profit statement.
+   Profit dashboard: reads as a profit statement.
    Teal = money in, red = money out, ink = subtotals, amber = estimates.
    =================================================================== */
 .marginly-app {

@@ -1,6 +1,6 @@
 <?php
 /**
- * Local test-site builder for Marginly (XAMPP). LOCALHOST ONLY — delete after use.
+ * Local test-site builder for Marginly (XAMPP). LOCALHOST ONLY. Delete after use.
  *
  * Open http://localhost/wordpress-test/marginly-setup.php and it runs every step in order:
  * download WordPress, create DB, install WP, install WooCommerce, configure store,

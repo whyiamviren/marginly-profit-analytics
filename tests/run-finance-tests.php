@@ -32,7 +32,7 @@ function marginly_run_finance_tests( ?bool $force_bc = null ): array {
 		return null === $d ? 'null' : $d->round( 2 );
 	};
 
-	// F1 — basic order with coupon.
+	// F1: basic order with coupon.
 	$f1 = array(
 		'gross_product_sales' => '130', 'discounts' => '13', 'shipping_income' => '10',
 		'cogs_gross' => '52', 'gateway_fees' => '4.3513', 'shipping_costs' => '7.50', 'orders' => 1,
@@ -49,7 +49,7 @@ function marginly_run_finance_tests( ?bool $force_bc = null ): array {
 	// F1 gateway fee from rule: 2.9% of 139.70 + 0.30.
 	$check( 'F1 fee rule', Decimal::of( '139.70' )->mul( '0.029' )->add( '0.30' ), '4.351300' );
 
-	// F3 — partial refund restocked.
+	// F3: partial refund restocked.
 	$m = Calculator::compute( $f1 + array( 'product_refunds' => '45', 'cogs_reversed' => '20' ) );
 	$check( 'F3 net_product_sales', $m['net_product_sales'], '72.000000' );
 	$check( 'F3 discounts unchanged', $m['discounts'], '13.000000' );
@@ -57,38 +57,38 @@ function marginly_run_finance_tests( ?bool $force_bc = null ): array {
 	$check( 'F3 gross_profit', $m['gross_profit'], '40.000000' );
 	$check( 'F3 contribution', $r2( $m['contribution_profit'] ), '38.15' );
 
-	// F3b — not restocked.
+	// F3b: not restocked.
 	$m = Calculator::compute( $f1 + array( 'product_refunds' => '45' ) );
 	$check( 'F3b contribution', $r2( $m['contribution_profit'] ), '18.15' );
 
-	// F4 — full refund, no restock.
+	// F4: full refund, no restock.
 	$m = Calculator::compute( $f1 + array( 'product_refunds' => '117', 'shipping_refunds' => '10' ) );
 	$check( 'F4 net_revenue', $m['net_revenue'], '0.000000' );
 	$check( 'F4 contribution', $r2( $m['contribution_profit'] ), '-63.85' );
 	$check( 'F4 margin null', $m['net_margin_pct'], 'null' );
 	$check( 'F4 gross margin null', $r2( $m['gross_margin_pct'] ), 'null' );
 
-	// F5 — missing cost of B (known COGS 40).
+	// F5: missing cost of B (known COGS 40).
 	$m = Calculator::compute( array_merge( $f1, array( 'cogs_gross' => '40', 'orders_missing_costs' => 1 ) ) );
 	$check( 'F5 gross_profit', $m['gross_profit'], '77.000000' );
 	$check( 'F5 missing flag', $m['orders_missing_costs'], '1' );
 
-	// F9 — fee lines.
+	// F9: fee lines.
 	$m = Calculator::compute( array_merge( $f1, array( 'discounts' => '17', 'other_income' => '5' ) ) );
 	$check( 'F9 net_product_sales', $m['net_product_sales'], '113.000000' );
 	$check( 'F9 net_revenue', $m['net_revenue'], '128.000000' );
 
-	// F10 — refund in later period (refund-date mode).
+	// F10: refund in later period (refund-date mode).
 	$march = Calculator::compute( $f1 );
 	$april = Calculator::compute( array( 'product_refunds' => '45', 'cogs_reversed' => '20' ) );
 	$check( 'F10 April net_revenue', $april['net_revenue'], '-45.000000' );
 	$check( 'F10 April contribution', $april['contribution_profit'], '-25.000000' );
 	$check( 'F10 sum both months', $march['contribution_profit']->add( $april['contribution_profit'] ), '38.148700' );
 
-	// F11 — amount-only refund ex-tax split.
+	// F11: amount-only refund ex-tax split.
 	$check( 'F11 manual net', Decimal::of( '11' )->mul( '127' )->div( '139.70' ), '10.000000' );
 
-	// F12 — expenses.
+	// F12: expenses.
 	$m = Calculator::compute( array_merge( $f1, array( 'variable_business_expenses' => '100', 'operational_expenses' => '30' ) ) );
 	$check( 'F12 contribution', $r2( $m['contribution_profit'] ), '-36.85' );
 	$check( 'F12 net profit', $r2( $m['net_profit'] ), '-66.85' );

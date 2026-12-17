@@ -18,7 +18,7 @@ final class View {
 
 	public static function money( ?Decimal $d, string $currency ): string {
 		if ( null === $d ) {
-			return '<span class="marginly-na" title="' . esc_attr__( 'Not meaningful', 'marginly-profit-analytics' ) . '">—</span>';
+			return '<span class="marginly-na" title="' . esc_attr__( 'Not meaningful', 'marginly-profit-analytics' ) . '">' . esc_html__( 'n/a', 'marginly-profit-analytics' ) . '</span>';
 		}
 		$dp   = get_woocommerce_currency() === $currency ? wc_get_price_decimals() : 2;
 		$html = wc_price( (float) $d->round( $dp ), array( 'currency' => $currency, 'decimals' => $dp ) );
@@ -28,7 +28,7 @@ final class View {
 
 	public static function pct( ?Decimal $d, int $dp = 1 ): string {
 		if ( null === $d ) {
-			return '<span class="marginly-na" title="' . esc_attr__( 'Not meaningful: revenue is zero or negative', 'marginly-profit-analytics' ) . '">—</span>';
+			return '<span class="marginly-na" title="' . esc_attr__( 'Not meaningful: revenue is zero or negative', 'marginly-profit-analytics' ) . '">' . esc_html__( 'n/a', 'marginly-profit-analytics' ) . '</span>';
 		}
 		$cls = $d->is_negative() ? 'marginly-neg' : '';
 		return '<span class="' . $cls . '">' . esc_html( number_format_i18n( (float) $d->round( $dp ), $dp ) ) . '%</span>';
@@ -43,7 +43,7 @@ final class View {
 			case 'new':
 				return '<span class="marginly-chg" title="' . esc_attr__( 'The previous period was zero, so a percentage is not meaningful.', 'marginly-profit-analytics' ) . '">' . esc_html__( 'New', 'marginly-profit-analytics' ) . '</span>';
 			case 'na':
-				return '<span class="marginly-chg">—</span>';
+				return '<span class="marginly-chg">' . esc_html__( 'n/a', 'marginly-profit-analytics' ) . '</span>';
 		}
 		$v    = $c['value'];
 		if ( $v->is_zero() ) {
