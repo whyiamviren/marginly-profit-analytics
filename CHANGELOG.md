@@ -5,7 +5,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ## [1.0.0]: release candidate (2026-12-16)
 
 ### Added
-- Profit dashboard with revenue-to-profit waterfall, profit statement and period comparison.
+- Profit dashboard: revenue, net profit, total costs, net margin and orders cards; performance chart (revenue and costs bars, net profit and margin lines; daily, weekly or monthly); cost breakdown donut; profit statement; compare with the previous period or the same period last year.
 - Order, product, missing-cost and expense reports with CSV export (formula-injection safe).
 - Product and variation cost fields, bulk cost editor, cost history.
 - Gateway fee and shipping cost rules with actual per-order overrides.

@@ -1,7 +1,6 @@
 <?php
 /**
- * Profit dashboard: reads as a profit statement.
- * Hero = profit bridge (revenue → net profit waterfall); detail = P&L table with comparison.
+ * Profit dashboard: KPI cards, performance chart, cost breakdown, then products and the P&L statement.
  *
  * @package Marginly
  */
@@ -32,10 +31,11 @@ final class DashboardPage {
 
 		$m['other_variable'] = $m['variable_business_expenses']->sub( $m['advertising_expenses'] );
 		$p['other_variable'] = $p['variable_business_expenses']->sub( $p['advertising_expenses'] );
-		$m['ship_other']     = $m['net_shipping_income']->add( $m['other_income'] );
+		$m['total_costs']    = $m['net_revenue']->sub( $m['net_profit'] );
+		$p['total_costs']    = $p['net_revenue']->sub( $p['net_profit'] );
 
 		echo '<div class="wrap marginly-app marginly-dash">';
-		self::toolbar( $f );
+		self::header( $f );
 
 		if ( 0 === $m['orders'] && $m['net_revenue']->is_zero() ) {
 			echo '<div class="marginly-d-empty"><h2>' . esc_html__( 'No eligible orders in this period', 'marginly-profit-analytics' ) . '</h2><p>' . esc_html__( 'Pick a longer period above, or check which order statuses count as sales in Settings.', 'marginly-profit-analytics' ) . '</p></div></div>';
@@ -43,13 +43,9 @@ final class DashboardPage {
 		}
 
 		self::context_line( $f, $m );
-		self::bridge( $m, $p, $cur );
-
-		echo '<div class="marginly-d-row">';
-		self::trend( $f, $cur, $opt );
-		self::where_it_goes( $m, $cur );
-		echo '</div>';
-
+		self::kpis( $m, $p, $cur, $f );
+		self::performance( $f, $cur, $opt );
+		self::cost_breakdown( $m, $p, $cur );
 		self::orders_strip( $m, $p, $cur, $f );
 
 		$products = ReportService::products( $f + array( 'group' => 'variation' ) );
@@ -64,59 +60,93 @@ final class DashboardPage {
 		echo '</div>';
 	}
 
-	/* -------------------------------------------------------------- Toolbar */
+	/* -------------------------------------------------------------- Header: title, period and comparison menus */
 
-	private static function toolbar( array $f ): void {
-		$base    = array(
+	private static function url( array $f, array $over ): string {
+		$args = array(
 			'page'          => 'marginly',
+			'range'         => $f['preset'],
+			'after'         => 'custom' === $f['preset'] ? $f['after'] : null,
+			'before'        => 'custom' === $f['preset'] ? $f['before'] : null,
+			'compare'       => 'year' === $f['compare'] ? 'year' : null,
 			'currency'      => $f['currency'],
 			'refund_mode'   => $f['refund_mode'],
 			'complete_only' => $f['complete_only'] ? 1 : null,
 		);
-		$presets = array(
-			'last_7_days'  => __( '7 days', 'marginly-profit-analytics' ),
-			'last_30_days' => __( '30 days', 'marginly-profit-analytics' ),
-			'this_month'   => __( 'This month', 'marginly-profit-analytics' ),
-			'last_month'   => __( 'Last month', 'marginly-profit-analytics' ),
-			'this_year'    => __( 'This year', 'marginly-profit-analytics' ),
-		);
-		echo '<header class="marginly-d-head"><h1>' . esc_html__( 'Profit', 'marginly-profit-analytics' ) . '</h1><nav class="marginly-d-periods" aria-label="' . esc_attr__( 'Reporting period', 'marginly-profit-analytics' ) . '">';
-		foreach ( $presets as $k => $label ) {
-			$url = add_query_arg( array_filter( $base + array( 'range' => $k ), static fn( $v ) => null !== $v ), admin_url( 'admin.php' ) );
-			echo '<a href="' . esc_url( $url ) . '"' . ( $f['preset'] === $k ? ' aria-current="true"' : '' ) . '>' . esc_html( $label ) . '</a>';
-		}
-		echo '</nav>';
+		$args = array_merge( $args, $over );
+		return add_query_arg( array_filter( $args, static fn( $v ) => null !== $v ), admin_url( 'admin.php' ) );
+	}
 
-		// Options popover: custom dates, currency, refund dating, completeness.
-		echo '<details class="marginly-d-options"' . ( 'custom' === $f['preset'] ? ' open' : '' ) . '><summary>' . esc_html( 'custom' === $f['preset'] ? __( 'Custom dates', 'marginly-profit-analytics' ) : __( 'More options', 'marginly-profit-analytics' ) ) . '</summary><form method="get"><input type="hidden" name="page" value="marginly"><input type="hidden" name="range" value="custom">';
-		echo '<label>' . esc_html__( 'From', 'marginly-profit-analytics' ) . '<input type="date" name="after" value="' . esc_attr( $f['after'] ) . '"></label><label>' . esc_html__( 'To', 'marginly-profit-analytics' ) . '<input type="date" name="before" value="' . esc_attr( $f['before'] ) . '"></label>';
-		$currencies = ReportService::currencies();
-		echo '<label>' . esc_html__( 'Currency', 'marginly-profit-analytics' ) . '<select name="currency">';
-		foreach ( $currencies as $c ) {
-			echo '<option' . selected( $f['currency'], $c, false ) . '>' . esc_html( $c ) . '</option>';
+	private static function header( array $f ): void {
+		$presets = array(
+			'today'        => __( 'Today', 'marginly-profit-analytics' ),
+			'yesterday'    => __( 'Yesterday', 'marginly-profit-analytics' ),
+			'last_7_days'  => __( 'Last 7 days', 'marginly-profit-analytics' ),
+			'last_30_days' => __( 'Last 30 days', 'marginly-profit-analytics' ),
+			'this_month'   => __( 'This month', 'marginly-profit-analytics' ),
+			'last_month'   => __( 'Previous month', 'marginly-profit-analytics' ),
+			'this_year'    => __( 'This year', 'marginly-profit-analytics' ),
+			'last_year'    => __( 'Previous year', 'marginly-profit-analytics' ),
+		);
+		$compares = array(
+			'previous' => __( 'Previous period', 'marginly-profit-analytics' ),
+			'year'     => __( 'Same period last year', 'marginly-profit-analytics' ),
+		);
+		$current = $presets[ $f['preset'] ] ?? __( 'Custom range', 'marginly-profit-analytics' );
+		$cal     = '<svg class="marginly-d-ico" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2" y="3" width="12" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 7h12M5.5 1.5v3M10.5 1.5v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+
+		echo '<header class="marginly-d-head"><h1>' . esc_html__( 'Dashboard', 'marginly-profit-analytics' ) . '</h1><div class="marginly-d-controls">';
+
+		// Period menu: presets plus custom dates and report options.
+		echo '<details class="marginly-d-menu"><summary>' . $cal . '<span>' . esc_html( $current ) . '</span></summary><div class="marginly-d-pop marginly-d-pop-period">'; // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG.
+		echo '<ul class="marginly-d-pop-list" aria-label="' . esc_attr__( 'Reporting period', 'marginly-profit-analytics' ) . '">';
+		foreach ( $presets as $k => $label ) {
+			echo '<li><a href="' . esc_url( self::url( $f, array( 'range' => $k, 'after' => null, 'before' => null ) ) ) . '"' . ( $f['preset'] === $k ? ' aria-current="true"' : '' ) . '>' . esc_html( $label ) . '</a></li>';
 		}
-		echo '</select></label>';
+		echo '</ul><form method="get" class="marginly-d-pop-form"><input type="hidden" name="page" value="marginly"><input type="hidden" name="range" value="custom">';
+		if ( 'year' === $f['compare'] ) {
+			echo '<input type="hidden" name="compare" value="year">';
+		}
+		echo '<p class="marginly-d-pop-title">' . esc_html__( 'Custom range and options', 'marginly-profit-analytics' ) . '</p>';
+		echo '<div class="marginly-d-pop-dates"><label>' . esc_html__( 'From', 'marginly-profit-analytics' ) . '<input type="date" name="after" value="' . esc_attr( $f['after'] ) . '"></label><label>' . esc_html__( 'To', 'marginly-profit-analytics' ) . '<input type="date" name="before" value="' . esc_attr( $f['before'] ) . '"></label></div>';
+		$currencies = ReportService::currencies();
+		if ( count( $currencies ) > 1 ) {
+			echo '<label>' . esc_html__( 'Currency', 'marginly-profit-analytics' ) . '<select name="currency">';
+			foreach ( $currencies as $c ) {
+				echo '<option' . selected( $f['currency'], $c, false ) . '>' . esc_html( $c ) . '</option>';
+			}
+			echo '</select></label>';
+		} else {
+			echo '<input type="hidden" name="currency" value="' . esc_attr( $f['currency'] ) . '">';
+		}
 		echo '<label>' . esc_html__( 'Count refunds on', 'marginly-profit-analytics' ) . '<select name="refund_mode"><option value="refund"' . selected( $f['refund_mode'], 'refund', false ) . '>' . esc_html__( 'the day they were refunded', 'marginly-profit-analytics' ) . '</option><option value="order"' . selected( $f['refund_mode'], 'order', false ) . '>' . esc_html__( 'the original order date', 'marginly-profit-analytics' ) . '</option></select></label>';
 		echo '<label class="marginly-d-check"><input type="checkbox" name="complete_only" value="1"' . checked( $f['complete_only'], true, false ) . '> ' . esc_html__( 'Only orders where every product has a cost', 'marginly-profit-analytics' ) . '</label>';
-		echo '<button type="submit" class="button button-primary">' . esc_html__( 'Show results', 'marginly-profit-analytics' ) . '</button></form></details>';
-		if ( count( $currencies ) > 1 ) {
+		echo '<button type="submit" class="button button-primary">' . esc_html__( 'Show results', 'marginly-profit-analytics' ) . '</button></form></div></details>';
+
+		// Comparison menu.
+		/* translators: %s: comparison period name, e.g. "Previous period" */
+		echo '<details class="marginly-d-menu"><summary><span>' . esc_html( sprintf( __( 'Compare to: %s', 'marginly-profit-analytics' ), $compares[ $f['compare'] ] ) ) . '</span></summary><div class="marginly-d-pop marginly-d-pop-end"><ul class="marginly-d-pop-list" aria-label="' . esc_attr__( 'Compare with', 'marginly-profit-analytics' ) . '">';
+		foreach ( $compares as $k => $label ) {
+			echo '<li><a href="' . esc_url( self::url( $f, array( 'compare' => 'year' === $k ? 'year' : null ) ) ) . '"' . ( $f['compare'] === $k ? ' aria-current="true"' : '' ) . '>' . esc_html( $label ) . '</a></li>';
+		}
+		echo '</ul></div></details>';
+
+		if ( count( ReportService::currencies() ) > 1 ) {
 			echo '<span class="marginly-d-cur" title="' . esc_attr__( 'Each currency is reported separately; totals are never mixed.', 'marginly-profit-analytics' ) . '">' . esc_html( $f['currency'] ) . '</span>';
 		}
-		echo '</header>';
+		echo '</div></header>';
 	}
 
 	private static function context_line( array $f, array $m ): void {
-		$fmt   = get_option( 'date_format', 'd M Y' );
-		$a     = wp_date( $fmt, ( new \DateTimeImmutable( $f['after'], wp_timezone() ) )->getTimestamp() );
-		$b     = wp_date( $fmt, ( new \DateTimeImmutable( $f['before'], wp_timezone() ) )->getTimestamp() );
-		$pa    = wp_date( $fmt, ( new \DateTimeImmutable( $f['prev_after'], wp_timezone() ) )->getTimestamp() );
-		$pb    = wp_date( $fmt, ( new \DateTimeImmutable( $f['prev_before'], wp_timezone() ) )->getTimestamp() );
-		/* translators: 1: start, 2: end, 3: order count, 4: prev start, 5: prev end */
-		echo '<p class="marginly-d-context">' . esc_html( sprintf( _n( '%1$s to %2$s, %3$d order. Compared with %4$s to %5$s. All amounts exclude tax.', '%1$s to %2$s, %3$d orders. Compared with %4$s to %5$s. All amounts exclude tax.', $m['orders'], 'marginly-profit-analytics' ), $a, $b, $m['orders'], $pa, $pb ) ) . '</p>';
+		$fmt = get_option( 'date_format', 'd M Y' );
+		$tz  = wp_timezone();
+		$d   = static fn( string $ymd ) => wp_date( $fmt, ( new \DateTimeImmutable( $ymd, $tz ) )->getTimestamp() );
+		/* translators: 1: start, 2: end, 3: order count, 4: comparison start, 5: comparison end */
+		echo '<p class="marginly-d-context">' . esc_html( sprintf( _n( '%1$s to %2$s, %3$d order. Compared with %4$s to %5$s. All amounts exclude tax.', '%1$s to %2$s, %3$d orders. Compared with %4$s to %5$s. All amounts exclude tax.', $m['orders'], 'marginly-profit-analytics' ), $d( $f['after'] ), $d( $f['before'] ), $m['orders'], $d( $f['prev_after'] ), $d( $f['prev_before'] ) ) ) . '</p>';
 
 		$notes = array();
 		if ( $m['orders_missing_costs'] > 0 ) {
-			$link    = add_query_arg( array( 'page' => 'marginly-products', 'tab' => 'missing', 'range' => $f['preset'], 'after' => $f['after'], 'before' => $f['before'], 'currency' => $f['currency'] ), admin_url( 'admin.php' ) );
+			$link = add_query_arg( array( 'page' => 'marginly-products', 'tab' => 'missing', 'range' => $f['preset'], 'after' => $f['after'], 'before' => $f['before'], 'currency' => $f['currency'] ), admin_url( 'admin.php' ) );
 			/* translators: 1: line items, 2: orders */
 			$notes[] = '<div class="marginly-d-note marginly-d-note-warn"><strong>' . esc_html( sprintf( __( '%1$d products in %2$d orders have no cost.', 'marginly-profit-analytics' ), $m['items_missing_costs'], $m['orders_missing_costs'] ) ) . '</strong> ' . esc_html__( 'Profit is overstated until you add them.', 'marginly-profit-analytics' ) . ' <a href="' . esc_url( $link ) . '">' . esc_html__( 'Add missing costs', 'marginly-profit-analytics' ) . '</a></div>';
 		}
@@ -128,128 +158,109 @@ final class DashboardPage {
 		}
 	}
 
-	/* -------------------------------------------------------------- Profit bridge (hero) */
+	/* -------------------------------------------------------------- KPI cards */
 
-	private static function bridge( array $m, array $p, string $cur ): void {
-		$stops = array(
-			array( __( 'Net revenue', 'marginly-profit-analytics' ), 'net_revenue', null, __( 'Sales after discounts and refunds, plus shipping charged', 'marginly-profit-analytics' ) ),
-			array( __( 'Gross profit', 'marginly-profit-analytics' ), 'gross_profit', 'gross_margin_pct', __( 'Product sales minus what the products cost you', 'marginly-profit-analytics' ) ),
-			array( __( 'Contribution', 'marginly-profit-analytics' ), 'contribution_profit', 'contribution_margin_pct', __( 'After payment fees, shipping costs and ads', 'marginly-profit-analytics' ) ),
-			array( __( 'Net profit', 'marginly-profit-analytics' ), 'net_profit', 'net_margin_pct', __( 'After salaries, rent and other running costs (estimated)', 'marginly-profit-analytics' ) ),
+	private static function kpis( array $m, array $p, string $cur, array $f ): void {
+		$vs    = 'year' === $f['compare'] ? __( 'vs last year', 'marginly-profit-analytics' ) : __( 'vs previous period', 'marginly-profit-analytics' );
+		$cards = array(
+			array( __( 'Revenue', 'marginly-profit-analytics' ), View::money( $m['net_revenue'], $cur ), View::change( $m['net_revenue'], $p['net_revenue'] ), __( 'Sales after discounts and refunds, plus shipping charged. Excludes tax.', 'marginly-profit-analytics' ), false ),
+			array( __( 'Net profit', 'marginly-profit-analytics' ), View::money( $m['net_profit'], $cur ), View::change( $m['net_profit'], $p['net_profit'] ), __( 'Revenue minus every cost: products, fees, shipping, ads and running costs.', 'marginly-profit-analytics' ), $m['net_profit']->is_negative() ),
+			array( __( 'Total costs', 'marginly-profit-analytics' ), View::money( $m['total_costs'], $cur ), View::change( $m['total_costs'], $p['total_costs'], false, true ), __( 'Product cost, payment fees, shipping costs, ads and running costs together.', 'marginly-profit-analytics' ), false ),
+			array( __( 'Net profit margin', 'marginly-profit-analytics' ), View::pct( $m['net_margin_pct'] ), View::change( $m['net_margin_pct'], $p['net_margin_pct'], true ), __( 'Net profit as a share of revenue.', 'marginly-profit-analytics' ), null !== $m['net_margin_pct'] && $m['net_margin_pct']->is_negative() ),
+			array( __( 'Orders', 'marginly-profit-analytics' ), esc_html( number_format_i18n( $m['orders'] ) ), View::change( Decimal::of( $m['orders'] ), Decimal::of( $p['orders'] ) ), __( 'Paid orders in this period with a status that counts as a sale.', 'marginly-profit-analytics' ), false ),
 		);
-		echo '<section class="marginly-d-bridge" aria-labelledby="marginly-bridge-h"><h2 id="marginly-bridge-h" class="screen-reader-text">' . esc_html__( 'From revenue to profit', 'marginly-profit-analytics' ) . '</h2><ol class="marginly-d-stops">';
-		foreach ( $stops as $i => $s ) {
-			$v   = $m[ $s[1] ];
-			$neg = $v->is_negative();
-			echo '<li class="marginly-d-stop' . ( 3 === $i ? ' marginly-d-stop-final' : '' ) . ( $neg ? ' is-neg' : '' ) . '"><span class="marginly-d-stop-label">' . esc_html( $s[0] ) . '</span><span class="marginly-d-stop-value">' . View::money( $v, $cur ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput
-			echo '<span class="marginly-d-stop-meta">';
-			if ( $s[2] ) {
-				echo '<span class="marginly-d-margin">' . View::pct( $m[ $s[2] ] ) . ' ' . esc_html__( 'margin', 'marginly-profit-analytics' ) . '</span> '; // phpcs:ignore WordPress.Security.EscapeOutput
-			}
-			echo View::change( $v, $p[ $s[1] ] ) . '</span><span class="marginly-d-stop-help">' . esc_html( $s[3] ) . '</span></li>'; // phpcs:ignore WordPress.Security.EscapeOutput
+		echo '<section class="marginly-d-kpis" aria-label="' . esc_attr__( 'Key figures', 'marginly-profit-analytics' ) . '">';
+		foreach ( $cards as $c ) {
+			echo '<div class="marginly-d-kpi' . ( $c[4] ? ' is-neg' : '' ) . '"><span class="marginly-d-kpi-label" title="' . esc_attr( $c[3] ) . '">' . esc_html( $c[0] ) . '</span><span class="marginly-d-kpi-value">' . $c[1] . '</span><span class="marginly-d-kpi-meta">' . $c[2] . ' <span>' . esc_html( $vs ) . '</span></span></div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- View helpers escape.
 		}
-		echo '</ol>';
-
-		// Waterfall steps: [label, value, kind(in|out|total)].
-		$steps = array(
-			array( __( 'Product sales', 'marginly-profit-analytics' ), self::f( $m['gross_product_sales'] ), 'in' ),
-			array( __( 'Discounts', 'marginly-profit-analytics' ), -self::f( $m['discounts'] ), 'out' ),
-			array( __( 'Refunds', 'marginly-profit-analytics' ), -self::f( $m['product_refunds'] ), 'out' ),
-			array( __( 'Shipping charged', 'marginly-profit-analytics' ), self::f( $m['ship_other'] ), 'in' ),
-			array( __( 'Net revenue', 'marginly-profit-analytics' ), self::f( $m['net_revenue'] ), 'total' ),
-			array( __( 'Product cost', 'marginly-profit-analytics' ), -self::f( $m['cogs'] ), 'out' ),
-			array( __( 'Payment fees', 'marginly-profit-analytics' ), -self::f( $m['gateway_fees'] ), 'out' ),
-			array( __( 'Shipping costs', 'marginly-profit-analytics' ), -self::f( $m['shipping_costs']->add( $m['order_expenses'] ) ), 'out' ),
-			array( __( 'Advertising', 'marginly-profit-analytics' ), -self::f( $m['advertising_expenses'] ), 'out' ),
-			array( __( 'Other variable', 'marginly-profit-analytics' ), -self::f( $m['other_variable'] ), 'out' ),
-			array( __( 'Contribution', 'marginly-profit-analytics' ), self::f( $m['contribution_profit'] ), 'total' ),
-			array( __( 'Running costs', 'marginly-profit-analytics' ), -self::f( $m['operational_expenses'] ), 'out' ),
-			array( __( 'Net profit', 'marginly-profit-analytics' ), self::f( $m['net_profit'] ), 'total' ),
-		);
-		$bars = array();
-		$run  = 0.0;
-		foreach ( $steps as $s ) {
-			if ( 'total' === $s[2] ) {
-				$bars[] = array( 'label' => $s[0], 'from' => 0, 'to' => $s[1], 'value' => $s[1], 'kind' => $s[1] < 0 ? 'total-neg' : 'total' );
-				$run    = $s[1];
-				continue;
-			}
-			if ( 0.0 === $s[1] ) {
-				continue;
-			}
-			$bars[] = array( 'label' => $s[0], 'from' => $run, 'to' => $run + $s[1], 'value' => $s[1], 'kind' => $s[2] );
-			$run   += $s[1];
-		}
-		echo '<div class="marginly-d-waterfall"><canvas id="marginly-waterfall" role="img" aria-label="' . esc_attr__( 'Waterfall chart from product sales to net profit', 'marginly-profit-analytics' ) . '"></canvas></div>';
-		wp_add_inline_script( 'marginly-admin', 'window.marginlyWaterfall = ' . wp_json_encode( $bars ) . ';', 'before' );
 		echo '</section>';
 	}
 
-	/* -------------------------------------------------------------- Trend + cost share */
+	/* -------------------------------------------------------------- Performance chart */
 
-	private static function trend( array $f, string $cur, array $opt ): void {
+	private static function performance( array $f, string $cur, array $opt ): void {
 		$series = ReportService::timeseries( $f['after'], $f['before'], $cur, $opt );
-		echo '<section class="marginly-d-panel marginly-d-panel-wide"><div class="marginly-d-panel-head"><h2>' . esc_html__( 'Daily revenue and profit', 'marginly-profit-analytics' ) . '</h2><span class="marginly-d-legend"><i class="k-rev"></i>' . esc_html__( 'Net revenue', 'marginly-profit-analytics' ) . '<i class="k-gp"></i>' . esc_html__( 'Gross profit', 'marginly-profit-analytics' ) . '<i class="k-cp"></i>' . esc_html__( 'Order contribution', 'marginly-profit-analytics' ) . '</span></div>';
-		echo '<div class="marginly-d-trend"><canvas id="marginly-trend" role="img" aria-label="' . esc_attr__( 'Daily net revenue, gross profit and order contribution', 'marginly-profit-analytics' ) . '"></canvas></div>';
-		echo '<details class="marginly-d-table-toggle"><summary>' . esc_html__( 'Show daily figures', 'marginly-profit-analytics' ) . '</summary><table class="marginly-d-table"><thead><tr><th>' . esc_html__( 'Date', 'marginly-profit-analytics' ) . '</th><th class="num">' . esc_html__( 'Net revenue', 'marginly-profit-analytics' ) . '</th><th class="num">' . esc_html__( 'Gross profit', 'marginly-profit-analytics' ) . '</th><th class="num">' . esc_html__( 'Order contribution', 'marginly-profit-analytics' ) . '</th></tr></thead><tbody>';
+		$days   = count( $series );
+		$gran   = $days > 120 ? 'month' : ( $days > 45 ? 'week' : 'day' );
+		echo '<section class="marginly-d-panel marginly-d-perf"><div class="marginly-d-panel-head"><h2>' . esc_html__( 'Performance', 'marginly-profit-analytics' ) . '</h2><div class="marginly-d-perf-tools"><span class="marginly-d-legend">';
+		echo '<span><i class="k-np"></i>' . esc_html__( 'Net profit', 'marginly-profit-analytics' ) . '</span><span><i class="k-nm"></i>' . esc_html__( 'Net profit margin', 'marginly-profit-analytics' ) . '</span><span><i class="k-rev"></i>' . esc_html__( 'Revenue', 'marginly-profit-analytics' ) . '</span><span><i class="k-cost"></i>' . esc_html__( 'Total costs', 'marginly-profit-analytics' ) . '</span></span>';
+		echo '<label class="screen-reader-text" for="marginly-gran">' . esc_html__( 'Group by', 'marginly-profit-analytics' ) . '</label><select id="marginly-gran" class="marginly-d-gran">';
+		foreach ( array( 'day' => __( 'Daily', 'marginly-profit-analytics' ), 'week' => __( 'Weekly', 'marginly-profit-analytics' ), 'month' => __( 'Monthly', 'marginly-profit-analytics' ) ) as $k => $label ) {
+			echo '<option value="' . esc_attr( $k ) . '"' . selected( $gran, $k, false ) . '>' . esc_html( $label ) . '</option>';
+		}
+		echo '</select></div></div>';
+		echo '<div class="marginly-d-perf-chart"><canvas id="marginly-perf" role="img" aria-label="' . esc_attr__( 'Revenue and total costs as bars, net profit and net profit margin as lines', 'marginly-profit-analytics' ) . '"></canvas></div>';
+		echo '<details class="marginly-d-table-toggle"><summary>' . esc_html__( 'Show daily figures', 'marginly-profit-analytics' ) . '</summary><table class="marginly-d-table"><thead><tr><th>' . esc_html__( 'Date', 'marginly-profit-analytics' ) . '</th><th class="num">' . esc_html__( 'Revenue', 'marginly-profit-analytics' ) . '</th><th class="num">' . esc_html__( 'Total costs', 'marginly-profit-analytics' ) . '</th><th class="num">' . esc_html__( 'Net profit', 'marginly-profit-analytics' ) . '</th></tr></thead><tbody>';
 		foreach ( $series as $s ) {
-			echo '<tr><td>' . esc_html( $s['date'] ) . '</td><td class="num">' . esc_html( $s['net_revenue'] ) . '</td><td class="num">' . esc_html( $s['gross_profit'] ) . '</td><td class="num">' . esc_html( $s['contribution'] ) . '</td></tr>';
+			echo '<tr><td>' . esc_html( $s['date'] ) . '</td><td class="num">' . esc_html( $s['net_revenue'] ) . '</td><td class="num">' . esc_html( $s['total_costs'] ) . '</td><td class="num">' . esc_html( $s['net_profit'] ) . '</td></tr>';
 		}
 		echo '</tbody></table></details></section>';
 		$data = array(
 			'currency' => $cur,
 			'locale'   => str_replace( '_', '-', get_user_locale() ),
-			'series'   => $series,
+			'series'   => array_map( static fn( $s ) => array( $s['date'], $s['net_revenue'], $s['total_costs'], $s['net_profit'] ), $series ),
 			'labels'   => array(
-				'net_revenue'  => __( 'Net revenue', 'marginly-profit-analytics' ),
-				'gross_profit' => __( 'Gross profit', 'marginly-profit-analytics' ),
-				'contribution' => __( 'Order contribution', 'marginly-profit-analytics' ),
+				'revenue'    => __( 'Revenue', 'marginly-profit-analytics' ),
+				'costs'      => __( 'Total costs', 'marginly-profit-analytics' ),
+				'net_profit' => __( 'Net profit', 'marginly-profit-analytics' ),
+				'margin'     => __( 'Net profit margin', 'marginly-profit-analytics' ),
+				/* translators: %s: date the week starts */
+				'week_of'    => __( 'Week of %s', 'marginly-profit-analytics' ),
 			),
 		);
 		wp_add_inline_script( 'marginly-admin', 'window.marginlyDashboard = ' . wp_json_encode( $data ) . ';', 'before' );
 	}
 
-	private static function where_it_goes( array $m, string $cur ): void {
+	/* -------------------------------------------------------------- Cost breakdown */
+
+	private static function cost_breakdown( array $m, array $p, string $cur ): void {
 		$rows = array(
-			array( __( 'Product cost', 'marginly-profit-analytics' ), $m['cogs'], false ),
+			array( __( 'Product cost (COGS)', 'marginly-profit-analytics' ), $m['cogs'], false ),
 			array( __( 'Payment fees', 'marginly-profit-analytics' ), $m['gateway_fees'], true ),
 			array( __( 'Shipping costs', 'marginly-profit-analytics' ), $m['shipping_costs']->add( $m['order_expenses'] ), true ),
 		);
 		foreach ( $m['expense_rows'] as $e ) {
 			$rows[] = array( $e['name'], Decimal::of( $e['total'] ), false );
 		}
+		$rows = array_values( array_filter( $rows, static fn( $r ) => $r[1]->is_positive() ) );
 		usort( $rows, static fn( $a, $b ) => $b[1]->cmp( $a[1] ) );
-		if ( count( $rows ) > 7 ) {
+		if ( count( $rows ) > 8 ) {
 			$rest = Decimal::zero();
-			foreach ( array_slice( $rows, 6 ) as $r ) {
+			foreach ( array_slice( $rows, 7 ) as $r ) {
 				$rest = $rest->add( $r[1] );
 			}
-			$rows   = array_slice( $rows, 0, 6 );
+			$rows   = array_slice( $rows, 0, 7 );
 			$rows[] = array( __( 'Everything else', 'marginly-profit-analytics' ), $rest, false );
 		}
-		$base = $m['net_revenue'];
-		$heading = 'INR' === $cur ? __( 'Where each rupee of revenue goes', 'marginly-profit-analytics' ) : __( 'Where your revenue goes', 'marginly-profit-analytics' );
-		echo '<section class="marginly-d-panel"><div class="marginly-d-panel-head"><h2>' . esc_html( $heading ) . '</h2></div>';
-		echo '<ul class="marginly-d-share">';
+		$total = Decimal::zero();
 		foreach ( $rows as $r ) {
-			if ( $r[1]->is_zero() ) {
-				continue;
-			}
-			$pct   = $base->is_positive() ? $r[1]->mul( 100 )->div( $base ) : null;
-			$width = null === $pct ? 0 : max( 1, min( 100, (float) $pct->round( 1 ) ) );
-			echo '<li><span class="marginly-d-share-label">' . esc_html( $r[0] ) . ( $r[2] && $m['has_estimated'] ? ' <span class="marginly-d-est" title="' . esc_attr__( 'Includes estimates', 'marginly-profit-analytics' ) . '">' . esc_html__( 'est.', 'marginly-profit-analytics' ) . '</span>' : '' ) . '</span><span class="marginly-d-share-amt">' . View::money( $r[1], $cur ) . '</span><span class="marginly-d-share-pct">' . ( null === $pct ? esc_html__( 'n/a', 'marginly-profit-analytics' ) : esc_html( number_format_i18n( (float) $pct->round( 1 ), 1 ) . '%' ) ) . '</span><span class="marginly-d-share-bar" aria-hidden="true"><span style="width:' . esc_attr( $width ) . '%"></span></span></li>'; // phpcs:ignore WordPress.Security.EscapeOutput
+			$total = $total->add( $r[1] );
 		}
-		echo '</ul>';
-		$kept = $m['net_profit'];
-		$kpct = $base->is_positive() ? $kept->mul( 100 )->div( $base ) : null;
-		echo '<p class="marginly-d-share-total' . ( $kept->is_negative() ? ' is-neg' : '' ) . '">' . ( $kept->is_negative() ? esc_html__( 'Shortfall', 'marginly-profit-analytics' ) : esc_html__( 'You keep', 'marginly-profit-analytics' ) ) . ' <strong>' . View::money( $kept->abs(), $cur ) . '</strong>' . ( null !== $kpct ? ' <span>(' . esc_html( number_format_i18n( abs( (float) $kpct->round( 1 ) ), 1 ) ) . '% ' . esc_html__( 'of revenue', 'marginly-profit-analytics' ) . ')</span>' : '' ) . '</p></section>'; // phpcs:ignore WordPress.Security.EscapeOutput
+		$colors = array( '#1e3a5f', '#2bb3a3', '#e8743b', '#f2c66d', '#5b7fa6', '#8fb996', '#b4535a', '#9aa6b4' );
+
+		echo '<section class="marginly-d-panel marginly-d-costs"><div class="marginly-d-panel-head"><h2>' . esc_html__( 'Cost breakdown', 'marginly-profit-analytics' ) . '</h2></div>';
+		if ( ! $rows ) {
+			echo '<p class="marginly-d-sub">' . esc_html__( 'No costs recorded in this period.', 'marginly-profit-analytics' ) . '</p></section>';
+			return;
+		}
+		echo '<div class="marginly-d-costs-body"><div class="marginly-d-donut"><canvas id="marginly-donut" role="img" aria-label="' . esc_attr__( 'Share of total cost by type', 'marginly-profit-analytics' ) . '"></canvas>';
+		echo '<div class="marginly-d-donut-center"><span>' . esc_html__( 'Total cost', 'marginly-profit-analytics' ) . '</span><strong>' . View::money( $total, $cur ) . '</strong>' . View::change( $m['total_costs'], $p['total_costs'], false, true ) . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- View helpers escape.
+		echo '<ul class="marginly-d-costs-legend">';
+		$slices = array();
+		foreach ( $rows as $i => $r ) {
+			$pct      = $r[1]->mul( 100 )->div( $total );
+			$color    = $colors[ $i % count( $colors ) ];
+			$slices[] = array( 'label' => $r[0], 'value' => self::f( $r[1] ), 'pct' => (float) $pct->round( 2 ), 'color' => $color );
+			echo '<li><i style="background:' . esc_attr( $color ) . '" aria-hidden="true"></i><span class="marginly-d-costs-name">' . esc_html( $r[0] ) . ( $r[2] && $m['has_estimated'] ? ' <span class="marginly-d-est" title="' . esc_attr__( 'Includes estimates', 'marginly-profit-analytics' ) . '">' . esc_html__( 'est.', 'marginly-profit-analytics' ) . '</span>' : '' ) . '</span><span class="marginly-d-costs-amt">' . View::money( $r[1], $cur ) . ' <span>' . esc_html( number_format_i18n( (float) $pct->round( 1 ), 1 ) . '%' ) . '</span></span></li>'; // phpcs:ignore WordPress.Security.EscapeOutput -- View helpers escape.
+		}
+		echo '</ul></div></section>';
+		wp_add_inline_script( 'marginly-admin', 'window.marginlyCostBreakdown = ' . wp_json_encode( $slices ) . ';', 'before' );
 	}
 
 	/* -------------------------------------------------------------- Orders strip */
 
 	private static function orders_strip( array $m, array $p, string $cur, array $f ): void {
 		$items = array(
-			array( __( 'Orders', 'marginly-profit-analytics' ), esc_html( number_format_i18n( $m['orders'] ) ), View::change( Decimal::of( $m['orders'] ), Decimal::of( $p['orders'] ) ) ),
 			array( __( 'Average order value', 'marginly-profit-analytics' ), View::money( $m['average_order_value'], $cur ), View::change( $m['average_order_value'], $p['average_order_value'] ) ),
 			array( __( 'Profit per order', 'marginly-profit-analytics' ), View::money( $m['profit_per_order'], $cur ), View::change( $m['profit_per_order'], $p['profit_per_order'] ) ),
 			array( __( 'Orders missing a cost', 'marginly-profit-analytics' ), esc_html( number_format_i18n( $m['orders_missing_costs'] ) ), View::change( Decimal::of( $m['orders_missing_costs'] ), Decimal::of( $p['orders_missing_costs'] ), false, true ) ),

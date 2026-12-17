@@ -308,6 +308,17 @@ function marginly_integration_tests(): array {
 		$eq( 'Negative expense rejected', is_wp_error( $e3 ) ? $e3->get_error_code() : 'created', 'marginly_amount' );
 		$s_exp = ReportService::summary( '2025-03-01', '2025-03-31', 'INR', array( 'refund_mode' => 'order' ) );
 		$eq( 'Confirmed variable expense reduces contribution', $s_exp['variable_business_expenses'], '100.000000' );
+		// Performance chart: daily net profit (with business expenses) adds up to the period figure.
+		$series = ReportService::timeseries( '2025-03-01', '2025-03-31', 'INR', array( 'refund_mode' => 'order' ) );
+		$np_sum = Decimal::zero();
+		$tc_sum = Decimal::zero();
+		foreach ( $series as $day ) {
+			$np_sum = $np_sum->add( $day['net_profit'] );
+			$tc_sum = $tc_sum->add( $day['total_costs'] );
+		}
+		$tol = Decimal::of( '0.005' )->mul( count( $series ) );
+		$ok( 'Daily net profit adds up to period net profit (2dp rounding only)', ! $np_sum->sub( $s_exp['net_profit'] )->abs()->sub( $tol )->is_positive() );
+		$ok( 'Daily total costs add up to revenue minus net profit (2dp rounding only)', ! $tc_sum->sub( $s_exp['net_revenue']->sub( $s_exp['net_profit'] ) )->abs()->sub( $tol )->is_positive() );
 		if ( is_int( $e2 ) ) {
 			ExpenseRepository::soft_delete( $e2 );
 		}

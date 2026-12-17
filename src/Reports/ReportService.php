@@ -300,6 +300,28 @@ final class ReportService {
 				);
 			}
 		}
+		// Business-level expenses on the day they are dated (variable vs running costs, D-10).
+		$erows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT e.expense_date d, c.type, SUM(e.amount) total FROM %i e INNER JOIN %i c ON c.id = e.category_id
+				WHERE e.scope = 'business' AND e.deleted_at_gmt IS NULL AND e.currency = %s AND e.expense_date BETWEEN %s AND %s
+				GROUP BY e.expense_date, c.type",
+				Schema::table( 'expenses' ),
+				Schema::table( 'expense_categories' ),
+				$currency,
+				$after,
+				$before
+			),
+			ARRAY_A
+		);
+		foreach ( $erows as $r ) {
+			if ( ! isset( $days[ $r['d'] ] ) ) {
+				continue;
+			}
+			$key                    = 'variable' === $r['type'] ? 'variable_business_expenses' : 'operational_expenses';
+			$days[ $r['d'] ][ $key ] = Decimal::of( $days[ $r['d'] ][ $key ] ?? 0 )->add( $r['total'] );
+		}
+
 		$out = array();
 		foreach ( $days as $day => $comp ) {
 			$m     = Calculator::compute( $comp );
@@ -308,6 +330,8 @@ final class ReportService {
 				'net_revenue'  => $m['net_revenue']->round( 2 ),
 				'gross_profit' => $m['gross_profit']->round( 2 ),
 				'contribution' => $m['contribution_profit']->round( 2 ),
+				'net_profit'   => $m['net_profit']->round( 2 ),
+				'total_costs'  => $m['net_revenue']->sub( $m['net_profit'] )->round( 2 ),
 			);
 		}
 		return $out;

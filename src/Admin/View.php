@@ -74,9 +74,16 @@ final class View {
 		$currency = isset( $_GET['currency'] ) ? strtoupper( sanitize_key( wp_unslash( $_GET['currency'] ) ) ) : get_woocommerce_currency();
 		$mode     = isset( $_GET['refund_mode'] ) && in_array( $_GET['refund_mode'], array( 'refund', 'order' ), true ) ? sanitize_key( $_GET['refund_mode'] ) : Settings::get( 'refund_mode' );
 		$complete = ! empty( $_GET['complete_only'] );
+		$compare  = isset( $_GET['compare'] ) && 'year' === $_GET['compare'] ? 'year' : 'previous';
 		// phpcs:enable
 		$p = ReportService::period( $preset, $after, $before );
+		if ( 'year' === $compare ) {
+			$tz               = wp_timezone();
+			$p['prev_after']  = ( new \DateTimeImmutable( $p['after'], $tz ) )->modify( '-1 year' )->format( 'Y-m-d' );
+			$p['prev_before'] = ( new \DateTimeImmutable( $p['before'], $tz ) )->modify( '-1 year' )->format( 'Y-m-d' );
+		}
 		return $p + array(
+			'compare'       => $compare,
 			'currency'      => preg_match( '/^[A-Z]{3}$/', $currency ) ? $currency : get_woocommerce_currency(),
 			'refund_mode'   => $mode,
 			'complete_only' => $complete,

@@ -18,7 +18,7 @@ It combines your sales with what each product cost you, payment gateway fees, sh
 
 = What you get =
 
-* **Profit dashboard** – net revenue, gross profit, contribution profit and estimated net profit, each with its margin and a comparison with the previous period. A waterfall chart shows step by step how sales become profit.
+* **Profit dashboard** – revenue, net profit, total costs, net profit margin and orders at a glance, compared with the previous period or the same period last year. A performance chart shows revenue and costs with net profit and margin by day, week or month, and a cost breakdown shows where the money goes.
 * **Product costs** – a cost field for simple products and every variation, a bulk cost editor, and a full cost history. Changing a cost never rewrites the cost of past orders.
 * **Order profitability** – every order with revenue, discounts, refunds, product cost, shipping income and cost, gateway fee, contribution and margin. Open any order to see how its profit was calculated.
 * **Product profitability** – profit and margin per product and per variation, including products you have since deleted.
@@ -85,8 +85,8 @@ No. Data is only removed if you tick "Delete all data when the plugin is deleted
 
 == Screenshots ==
 
-1. Profit dashboard: headline figures and the revenue-to-profit waterfall.
-2. Daily revenue and profit, and where each unit of revenue goes.
+1. Profit dashboard: key figures and the performance chart.
+2. Cost breakdown by type.
 3. Profit statement with previous-period comparison.
 4. Order profitability with cost sources.
 5. Bulk product cost editor.
